@@ -1,0 +1,11 @@
+; WoW! ストーリーイベント読み込み
+
+[iscript]
+
+TYRANO.kag.stat.f.story_events = [];
+
+[endscript]
+
+[call storage="routes/nagi/events.ks"]
+
+[return]

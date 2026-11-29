@@ -1,0 +1,846 @@
+; WoW! 現実世界イベントシステム・オートセーブ対応
+
+[clearfix]
+[cm]
+[layopt layer="message" visible=false]
+
+[call storage="characters.ks"]
+[call storage="time.ks"]
+[call storage="realworld_dialogues.ks"]
+
+[html left="0" top="0"]
+
+<style>
+
+.wow-real-page {
+    position:absolute;
+    left:0;
+    top:0;
+    width:720px;
+    height:1280px;
+    overflow:hidden;
+    background:#141C29;
+    color:#EEEEEE;
+    font-family:sans-serif;
+    pointer-events:auto;
+}
+
+.wow-real-background {
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg,#536681,#141C29);
+    background-position:center;
+    background-size:cover;
+    background-repeat:no-repeat;
+}
+
+.wow-real-character {
+    position:absolute;
+    left:0;
+    top:100px;
+    width:720px;
+    height:900px;
+    background-position:center bottom;
+    background-repeat:no-repeat;
+    background-size:contain;
+    pointer-events:none;
+}
+
+.wow-real-location {
+    position:absolute;
+    top:35px;
+    left:30px;
+    padding:18px 28px;
+    border-radius:16px;
+    background:rgba(20,28,41,0.85);
+    font-size:26px;
+}
+
+.wow-real-location-name {
+    font-size:26px;
+    font-weight:bold;
+}
+
+.wow-real-datetime {
+    margin-top:8px;
+    font-size:20px;
+    color:#B5C2D5;
+}
+
+.wow-real-placeholder {
+    position:absolute;
+    top:220px;
+    left:160px;
+    width:400px;
+    height:480px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:rgba(255,255,255,0.35);
+    pointer-events:none;
+}
+
+.wow-real-panel {
+    position:absolute;
+    left:25px;
+    bottom:25px;
+    width:670px;
+    min-height:300px;
+    padding:30px;
+    box-sizing:border-box;
+    border:2px solid #526681;
+    border-radius:24px;
+    background:rgba(20,28,41,0.95);
+}
+
+.wow-real-speaker {
+    margin-bottom:20px;
+    color:#78A9FF;
+    font-size:30px;
+    font-weight:bold;
+}
+
+.wow-real-text {
+    min-height:100px;
+    font-size:30px;
+    line-height:1.7;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+.wow-real-choices {
+    margin-top:20px;
+}
+
+.wow-real-choice {
+    display:block;
+    width:100%;
+    min-height:75px;
+    margin-top:12px;
+    padding:15px 20px;
+    box-sizing:border-box;
+    border:2px solid #526681;
+    border-radius:16px;
+    background:#202D40;
+    color:#EEEEEE;
+    font-size:26px;
+    cursor:pointer;
+}
+
+.wow-real-choice:active {
+    background:#344D75;
+    border-color:#78A9FF;
+}
+
+.wow-real-next {
+    display:block;
+    width:100%;
+    min-height:70px;
+    margin-top:20px;
+    border:none;
+    border-radius:16px;
+    background:#344D75;
+    color:#EEEEEE;
+    font-size:26px;
+    cursor:pointer;
+}
+
+.wow-real-transition {
+    display:none;
+    position:absolute;
+    left:0;
+    top:0;
+    width:720px;
+    height:1280px;
+    background:#101010;
+    color:#EEEEEE;
+    font-size:36px;
+    letter-spacing:3px;
+    align-items:center;
+    justify-content:center;
+    z-index:200;
+    pointer-events:auto;
+}
+
+</style>
+
+<div class="wow-real-page">
+
+    <div class="wow-real-background"></div>
+
+    <div class="wow-real-character"></div>
+
+    <div class="wow-real-location">
+
+        <div class="wow-real-location-name"></div>
+
+        <div class="wow-real-datetime"></div>
+
+    </div>
+
+    <div class="wow-real-placeholder">
+
+        <svg width="320" height="420" viewBox="0 0 200 260" fill="none" stroke="currentColor" stroke-width="3">
+
+            <circle cx="100" cy="65" r="43"/>
+
+            <path d="M25 250V210C25 110 175 110 175 210V250"/>
+
+        </svg>
+
+    </div>
+
+    <div class="wow-real-panel">
+
+        <div class="wow-real-speaker"></div>
+
+        <div class="wow-real-text"></div>
+
+        <div class="wow-real-choices"></div>
+
+        <button class="wow-real-next">
+
+            次へ ▾
+
+        </button>
+
+    </div>
+
+    <div class="wow-real-transition"></div>
+
+</div>
+
+[endhtml]
+
+[iscript]
+
+(function() {
+
+    var kag = TYRANO.kag;
+
+    var state = kag.stat.f;
+
+    var gameTime = kag.wowTime;
+
+    var user = state.characters.find(function(c) {
+
+        return c.id === state.selected_user;
+
+    });
+
+    var conversation =
+        user ? state.conversations[user.id] : null;
+
+    var userScenes =
+        user ? state.realworld_dialogues[user.id] : null;
+
+    var sceneId =
+        state.realworld_id || "first_meeting";
+
+    var scenario =
+        userScenes ? userScenes[sceneId] : null;
+
+    if (!user || !user.romance ||
+        !conversation || !scenario) {
+
+        kag.ftag.startTag("jump",{
+            storage:"chat.ks"
+        });
+
+        return;
+
+    }
+
+    if (!state.realworld_progress) {
+
+        state.realworld_progress = {};
+
+    }
+
+    var progressKey =
+        user.id + "_" + sceneId;
+
+    if (!state.realworld_progress[progressKey]) {
+
+        state.realworld_progress[progressKey] = {
+
+            node:scenario.start,
+
+            completed:false,
+
+            started:false,
+
+            startedTime:null,
+
+            endedTime:null,
+
+            returnedTime:null,
+
+            location:"",
+
+            background:null,
+
+            character:null
+
+        };
+
+    }
+
+    var progress =
+        state.realworld_progress[progressKey];
+
+    var page = $(".wow-real-page");
+
+    var active = true;
+
+    var locked = false;
+
+    var currentNode = null;
+
+    var audio = null;
+
+    function isActive() {
+
+        return active &&
+            page.closest("body").length > 0;
+
+    }
+
+    // 日時の適用
+
+    function applyTime(time) {
+
+        if (!time) {
+
+            return true;
+
+        }
+
+        var result = gameTime.moveTo(
+
+            time.day,
+
+            time.hour,
+
+            time.minute
+
+        );
+
+        if (result === false) {
+
+            console.warn(
+
+                "WoW! 現実世界の指定日時に移動できません",
+
+                time
+
+            );
+
+            return false;
+
+        }
+
+        return true;
+
+    }
+
+    // イベント開始時刻
+
+    function initializeSceneTime() {
+
+        if (progress.started) {
+
+            return;
+
+        }
+
+        applyTime(scenario.startTime);
+
+        progress.started = true;
+
+        progress.startedTime = gameTime.now();
+
+    }
+
+    // 日時表示
+
+    function renderDateTime() {
+
+        $(".wow-real-datetime").text(
+
+            gameTime.formatDateTime(
+
+                gameTime.now()
+
+            )
+
+        );
+
+    }
+
+    // 音声処理
+
+    function stopAudio() {
+
+        if (audio) {
+
+            audio.pause();
+
+            audio.currentTime = 0;
+
+            audio = null;
+
+        }
+
+    }
+
+    function playVoice(file) {
+
+        stopAudio();
+
+        if (!file ||
+            state.voice_enabled === false) {
+
+            return;
+
+        }
+
+        try {
+
+            audio = new Audio(
+                "./data/sound/" + file
+            );
+
+            var result = audio.play();
+
+            if (result && result.catch) {
+
+                result.catch(function(){});
+
+            }
+
+        } catch(error) {}
+
+    }
+
+    // デート完了時のオートセーブ
+
+    function saveCompletedMeeting() {
+
+        if (
+            !kag.wowSave ||
+            typeof kag.wowSave.autosave !== "function"
+        ) {
+
+            console.warn(
+                "WoW! Meeting Autosave: 保存システムがありません"
+            );
+
+            return;
+
+        }
+
+        try {
+
+            var result = kag.wowSave.autosave(
+                "meeting_completed"
+            );
+
+            if (result.success) {
+
+                console.log(
+                    "WoW! Meeting Autosave: 保存完了"
+                );
+
+            } else if (result.skipped) {
+
+                console.log(
+                    "WoW! Meeting Autosave: 保存を省略",
+                    result.reason
+                );
+
+            } else {
+
+                console.warn(
+                    "WoW! Meeting Autosave: 保存失敗",
+                    kag.wowSave.getLastError()
+                );
+
+            }
+
+        } catch(error) {
+
+            console.warn(
+                "WoW! Meeting Autosave:",error
+            );
+
+        }
+
+    }
+
+    // 背景・立ち絵・場所・日時
+
+    function renderVisuals() {
+
+        $(".wow-real-location-name").text(
+            progress.location
+        );
+
+        renderDateTime();
+
+        if (progress.background) {
+
+            $(".wow-real-background").css(
+                "background-image",
+                "url('./data/bgimage/" +
+                progress.background + "')"
+            );
+
+        } else {
+
+            $(".wow-real-background").css(
+                "background-image",
+                "linear-gradient(180deg,#536681,#141C29)"
+            );
+
+        }
+
+        if (progress.character) {
+
+            $(".wow-real-character").css(
+                "background-image",
+                "url('./data/fgimage/" +
+                progress.character + "')"
+            );
+
+            $(".wow-real-placeholder").hide();
+
+        } else {
+
+            $(".wow-real-character").css(
+                "background-image","none"
+            );
+
+            $(".wow-real-placeholder").css(
+                "display","flex"
+            );
+
+        }
+
+    }
+
+    // SNSへ戻る処理
+
+    function returnToSNS() {
+
+        if (!isActive()) return;
+
+        // 二重終了処理を防止
+
+        if (progress.completed) {
+
+            active = false;
+
+            stopAudio();
+
+            kag.ftag.startTag("jump",{
+                storage:"talk.ks"
+            });
+
+            return;
+
+        }
+
+        // 帰宅後の日時まで進める
+
+        applyTime(scenario.returnTime);
+
+        progress.returnedTime = gameTime.now();
+
+        // イベント完了
+
+        progress.completed = true;
+
+        conversation.event =
+            "meeting_completed";
+
+        conversation.finished = true;
+
+        user.progress =
+            (user.progress || 0) + 1;
+
+        if (
+            state.story &&
+            state.story.routes &&
+            state.story.routes[user.id]
+        ) {
+
+            state.story.routes[user.id].stage =
+                Math.max(
+                    state.story.routes[user.id].stage,
+                    6
+                );
+
+        }
+
+        active = false;
+
+        stopAudio();
+
+        // デート完了後にオートセーブ
+        // 時刻・好感度・進行状況の確定後に保存
+
+        saveCompletedMeeting();
+
+        // DM画面へ戻る
+
+        kag.ftag.startTag("jump",{
+
+            storage:"talk.ks"
+
+        });
+
+    }
+
+    // イベント終了
+
+    function finishScene() {
+
+        if (!isActive()) return;
+
+        locked = true;
+
+        stopAudio();
+
+        // デート終了時刻
+
+        applyTime(scenario.endTime);
+
+        progress.endedTime = gameTime.now();
+
+        renderDateTime();
+
+        $(".wow-real-next").prop(
+            "disabled",true
+        );
+
+        $(".wow-real-choices")
+            .find("button")
+            .prop("disabled",true);
+
+        // 帰宅までの時間経過演出
+
+        var returnDateTime = "";
+
+        if (scenario.returnTime) {
+
+            returnDateTime =
+                gameTime.formatDateTime(
+                    scenario.returnTime
+                );
+
+        }
+
+        $(".wow-real-transition")
+            .text(returnDateTime)
+            .css("display","flex")
+            .hide()
+            .fadeIn(500);
+
+        setTimeout(function() {
+
+            if (!isActive()) return;
+
+            returnToSNS();
+
+        },1600);
+
+    }
+
+    // シナリオ表示
+
+    function showNode(nodeId) {
+
+        if (!isActive()) return;
+
+        var node = scenario.nodes[nodeId];
+
+        if (!node) {
+
+            $(".wow-real-text").text(
+                "シナリオデータが見つかりません。"
+            );
+
+            $(".wow-real-choices").empty();
+
+            $(".wow-real-next")
+                .text("SNSへ戻る")
+                .show()
+                .off("click")
+                .on("click",function(e) {
+
+                    e.stopPropagation();
+
+                    active = false;
+
+                    stopAudio();
+
+                    kag.ftag.startTag("jump",{
+                        storage:"talk.ks"
+                    });
+
+                });
+
+            return;
+
+        }
+
+        locked = false;
+
+        currentNode = node;
+
+        progress.node = nodeId;
+
+        // 場面ごとの日時を適用
+
+        if (node.time) {
+
+            applyTime(node.time);
+
+        }
+
+        if (typeof node.location !== "undefined") {
+
+            progress.location = node.location;
+
+        }
+
+        if (typeof node.background !== "undefined") {
+
+            progress.background = node.background;
+
+        }
+
+        if (typeof node.character !== "undefined") {
+
+            progress.character = node.character;
+
+        }
+
+        renderVisuals();
+
+        var speaker = node.speaker || "";
+
+        $(".wow-real-speaker")
+            .text(speaker)
+            .toggle(speaker !== "");
+
+        $(".wow-real-text").text(
+            node.text || ""
+        );
+
+        $(".wow-real-choices").empty();
+
+        $(".wow-real-next").hide();
+
+        playVoice(node.voice);
+
+        // 選択肢
+
+        if (node.choices && node.choices.length) {
+
+            node.choices.forEach(function(choice) {
+
+                var button = $("<button>")
+                    .addClass("wow-real-choice")
+                    .text(choice.text);
+
+                button.on("click",function(e) {
+
+                    e.stopPropagation();
+
+                    if (!isActive() || locked) {
+
+                        return;
+
+                    }
+
+                    locked = true;
+
+                    user.affection =
+                        (user.affection || 0) +
+                        (choice.affection || 0);
+
+                    showNode(choice.next);
+
+                });
+
+                $(".wow-real-choices").append(button);
+
+            });
+
+            return;
+
+        }
+
+        // 次へ・終了ボタン
+
+        $(".wow-real-next")
+            .text(
+                node.end
+                    ? "SNSへ戻る"
+                    : "次へ ▾"
+            )
+            .show()
+            .off("click")
+            .on("click",function(e) {
+
+                e.stopPropagation();
+
+                if (!isActive() || locked) {
+
+                    return;
+
+                }
+
+                locked = true;
+
+                if (node.end) {
+
+                    finishScene();
+
+                } else {
+
+                    showNode(node.next);
+
+                }
+
+            });
+
+    }
+
+    // 完了済みイベントの再実行を防止
+
+    if (progress.completed) {
+
+        kag.ftag.startTag("jump",{
+            storage:"talk.ks"
+        });
+
+        return;
+
+    }
+
+    // デート開始日時を適用
+
+    initializeSceneTime();
+
+    // シナリオ開始
+
+    showNode(progress.node);
+
+})();
+
+[endscript]
+
+[s]
