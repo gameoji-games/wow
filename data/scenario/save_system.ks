@@ -1,5 +1,5 @@
 
-; WoW! 共通セーブ管理システム・オートセーブ対応
+; VVOVV! 共通セーブ管理システム・オートセーブ対応
 
 [iscript]
 
@@ -25,7 +25,7 @@
 
         lastError = String(error);
 
-        console.warn("WoW! Save System:",error);
+        console.warn("VVOVV! Save System:",error);
 
     }
 
@@ -615,7 +615,7 @@
         if (!success) {
 
             console.warn(
-                "WoW! Autosave Failed:",
+                "VVOVV! Autosave Failed:",
                 lastError
             );
 

@@ -1,6 +1,6 @@
-; WoW! 起動処理
+; VVOVV! 起動処理
 
-[title name="WoW!"]
+[title name="VVOVV!"]
 
 [stop_keyconfig]
 

@@ -1,4 +1,4 @@
-; WoW! nagi専用エンディング
+; VVOVV! nagi専用エンディング
 
 [iscript]
 

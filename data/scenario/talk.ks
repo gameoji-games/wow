@@ -1,4 +1,4 @@
-; WoW! 個別DM・通話・現実世界・エンディング・時間管理連携
+; VVOVV! 個別DM・通話・現実世界・エンディング・時間管理連携
 
 [clearfix]
 [cm]
@@ -542,7 +542,7 @@
         if (result === false) {
 
             console.warn(
-                "WoW! 指定日時に移動できません",
+                "VVOVV! 指定日時に移動できません",
                 time
             );
 

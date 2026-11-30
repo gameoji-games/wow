@@ -1,5 +1,5 @@
 
-; WoW! 通知画面
+; VVOVV! 通知画面
 
 [clearfix]
 [cm]
@@ -187,7 +187,7 @@ if (!state.notifications) {
         {
             id:"welcome",
             user:"system",
-            body:"WoW!へようこそ！新しいつながりを見つけましょう。",
+            body:"VVOVV!へようこそ！新しいつながりを見つけましょう。",
             time:"たった今",
             read:false
         }
@@ -317,7 +317,7 @@ function renderNotifications() {
             `);
 
             item.find(".wow-notification-name")
-                .text(user ? user.name : "WoW! 運営");
+                .text(user ? user.name : "VVOVV! 運営");
 
             item.find(".wow-notification-body")
                 .text(notification.body);

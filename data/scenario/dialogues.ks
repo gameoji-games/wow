@@ -1,4 +1,4 @@
-; WoW! DMシナリオ読み込み
+; VVOVV! DMシナリオ読み込み
 
 [iscript]
 

@@ -1,4 +1,4 @@
-; WoW! プロフィール登録画面・オートセーブ対応
+; VVOVV! プロフィール登録画面・オートセーブ対応
 
 [clearfix]
 [cm]
@@ -201,7 +201,7 @@
 
         <div style="color:#78A9FF;font-size:42px;font-weight:800;letter-spacing:2px;">
 
-            WoW!
+            VVOVV!
 
         </div>
 
@@ -269,7 +269,7 @@
 
     <div style="position:absolute;top:1205px;left:0;width:720px;text-align:center;font-size:19px;color:#8D9BAE;">
 
-        WoW! — Fictional Social Network
+        VVOVV! — Fictional Social Network
 
     </div>
 
@@ -413,7 +413,7 @@
         } catch(error) {
 
             console.warn(
-                "WoW! New Game:",error
+                "VVOVV! New Game:",error
             );
 
             showError(

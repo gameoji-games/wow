@@ -1,5 +1,5 @@
 
-; WoW! マイページ
+; VVOVV! マイページ
 
 [clearfix]
 [cm]

@@ -1,4 +1,4 @@
-; WoW! ストーリー進行管理
+; VVOVV! ストーリー進行管理
 
 [call storage="characters.ks"]
 [call storage="events.ks"]
@@ -37,7 +37,7 @@
             {
                 id:"welcome",
                 user:"system",
-                body:"WoW!へようこそ！新しいつながりを見つけましょう。",
+                body:"VVOVV!へようこそ！新しいつながりを見つけましょう。",
                 time:"たった今",
                 read:false
             }

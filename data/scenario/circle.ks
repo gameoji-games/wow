@@ -1,5 +1,5 @@
 
-; WoW! 探索画面
+; VVOVV! 探索画面
 
 [clearfix]
 [cm]

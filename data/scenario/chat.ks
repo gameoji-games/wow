@@ -1,5 +1,5 @@
 
-; WoW! DM一覧画面
+; VVOVV! DM一覧画面
 
 [clearfix]
 [cm]

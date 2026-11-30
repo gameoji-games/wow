@@ -1,5 +1,5 @@
 
-; WoW! セーブ・ロード画面
+; VVOVV! セーブ・ロード画面
 
 [clearfix]
 [cm]

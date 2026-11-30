@@ -1,5 +1,5 @@
 
-; WoW! タイトル画面
+; VVOVV! タイトル画面
 
 [clearfix]
 [cm]
@@ -87,7 +87,7 @@
 
     <!-- ロゴ -->
 
-    <div class="wow-title-logo">WoW!</div>
+    <div class="wow-title-logo">VVOVV!</div>
 
     <!-- ロゴ下のキャッチコピー -->
 
@@ -128,7 +128,7 @@
         text-align:center;
         font-size:19px;
         color:#8D9BAE;
-    ">WoW! — Fictional Social Network</div>
+    ">VVOVV! — Fictional Social Network</div>
 
     <div style="
         position:absolute;

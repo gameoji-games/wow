@@ -1,4 +1,4 @@
-; WoW! ホーム画面・オートセーブ対応
+; VVOVV! ホーム画面・オートセーブ対応
 
 [clearfix]
 [cm]
@@ -174,7 +174,7 @@
 
     <div class="wow-home-header">
 
-        <div class="wow-logo">WoW!</div>
+        <div class="wow-logo">VVOVV!</div>
 
         <div class="wow-header-button">
 
@@ -300,7 +300,7 @@
         ) {
 
             console.warn(
-                "WoW! Autosave: 保存システムがありません"
+                "VVOVV! Autosave: 保存システムがありません"
             );
 
             return;
@@ -314,21 +314,21 @@
             if (result.success) {
 
                 console.log(
-                    "WoW! Autosave: 保存完了",
+                    "VVOVV! Autosave: 保存完了",
                     reason
                 );
 
             } else if (result.skipped) {
 
                 console.log(
-                    "WoW! Autosave: 保存を省略",
+                    "VVOVV! Autosave: 保存を省略",
                     result.reason
                 );
 
             } else {
 
                 console.warn(
-                    "WoW! Autosave: 保存失敗",
+                    "VVOVV! Autosave: 保存失敗",
                     kag.wowSave.getLastError()
                 );
 
@@ -337,7 +337,7 @@
         } catch(error) {
 
             console.warn(
-                "WoW! Autosave:",error
+                "VVOVV! Autosave:",error
             );
 
         }

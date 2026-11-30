@@ -1,4 +1,4 @@
-; WoW! nagi専用ストーリーイベント
+; VVOVV! nagi専用ストーリーイベント
 
 [iscript]
 

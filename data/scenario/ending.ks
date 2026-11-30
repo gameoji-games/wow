@@ -1,5 +1,5 @@
 
-; WoW! 共通エンディングシステム
+; VVOVV! 共通エンディングシステム
 
 [clearfix]
 [cm]
@@ -158,7 +158,7 @@
 
     <div class="wow-ending-shade"></div>
 
-    <div class="wow-ending-logo">WoW!</div>
+    <div class="wow-ending-logo">VVOVV!</div>
 
     <div class="wow-ending-symbol"></div>
 
@@ -347,7 +347,7 @@
 
         } catch(error) {
 
-            console.warn("WoW! Ending Save:",error);
+            console.warn("VVOVV! Ending Save:",error);
 
         }
 

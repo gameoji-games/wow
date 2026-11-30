@@ -1,4 +1,4 @@
-; WoW! 現実世界イベントシステム・オートセーブ対応
+; VVOVV! 現実世界イベントシステム・オートセーブ対応
 
 [clearfix]
 [cm]
@@ -330,7 +330,7 @@
 
             console.warn(
 
-                "WoW! 現実世界の指定日時に移動できません",
+                "VVOVV! 現実世界の指定日時に移動できません",
 
                 time
 
@@ -433,7 +433,7 @@
         ) {
 
             console.warn(
-                "WoW! Meeting Autosave: 保存システムがありません"
+                "VVOVV! Meeting Autosave: 保存システムがありません"
             );
 
             return;
@@ -449,20 +449,20 @@
             if (result.success) {
 
                 console.log(
-                    "WoW! Meeting Autosave: 保存完了"
+                    "VVOVV! Meeting Autosave: 保存完了"
                 );
 
             } else if (result.skipped) {
 
                 console.log(
-                    "WoW! Meeting Autosave: 保存を省略",
+                    "VVOVV! Meeting Autosave: 保存を省略",
                     result.reason
                 );
 
             } else {
 
                 console.warn(
-                    "WoW! Meeting Autosave: 保存失敗",
+                    "VVOVV! Meeting Autosave: 保存失敗",
                     kag.wowSave.getLastError()
                 );
 
@@ -471,7 +471,7 @@
         } catch(error) {
 
             console.warn(
-                "WoW! Meeting Autosave:",error
+                "VVOVV! Meeting Autosave:",error
             );
 
         }

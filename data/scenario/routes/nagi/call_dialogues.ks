@@ -1,4 +1,4 @@
-; WoW! nagi専用通話シナリオ
+; VVOVV! nagi専用通話シナリオ
 
 [iscript]
 

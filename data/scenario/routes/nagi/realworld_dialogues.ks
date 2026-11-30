@@ -1,4 +1,4 @@
-; WoW! nagi専用現実世界シナリオ・日時連携
+; VVOVV! nagi専用現実世界シナリオ・日時連携
 
 [iscript]
 

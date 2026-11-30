@@ -1,4 +1,5 @@
-; WoW! 通話システム・時間管理・オートセーブ対応
+
+; VVOVV! 通話システム・スマートフォン表示最適化・オートセーブ対応
 
 [clearfix]
 [cm]
@@ -22,11 +23,30 @@
     color:#EEEEEE;
     font-family:sans-serif;
     pointer-events:auto;
+    overflow:hidden;
+}
+
+.wow-call-title {
+    position:absolute;
+    top:35px;
+    left:0;
+    width:720px;
+    text-align:center;
+    font-size:26px;
+    color:#8D9BAE;
+}
+
+.wow-call-identity {
+    position:absolute;
+    top:110px;
+    left:0;
+    width:720px;
+    text-align:center;
 }
 
 .wow-call-avatar {
-    width:200px;
-    height:200px;
+    width:170px;
+    height:170px;
     margin:0 auto;
     border-radius:50%;
     overflow:hidden;
@@ -37,8 +57,29 @@
     box-sizing:border-box;
 }
 
+.wow-call-name {
+    margin:18px 30px 0;
+    font-size:42px;
+    line-height:52px;
+    font-weight:bold;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.wow-call-status {
+    margin-top:8px;
+    font-size:27px;
+    line-height:36px;
+    color:#8D9BAE;
+}
+
 .wow-call-wave {
-    height:70px;
+    position:absolute;
+    top:405px;
+    left:0;
+    width:720px;
+    height:65px;
     display:none;
     align-items:center;
     justify-content:center;
@@ -60,10 +101,15 @@
 }
 
 .wow-call-audio {
+    position:absolute;
+    top:485px;
+    left:270px;
     display:none;
     width:180px;
     height:58px;
-    margin:15px auto;
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
     border:none;
     border-radius:16px;
     background:#2C3B50;
@@ -75,28 +121,47 @@
 .wow-call-dialogue {
     display:none;
     position:absolute;
-    top:600px;
+    top:575px;
     left:30px;
     width:660px;
+    height:220px;
     padding:25px;
     box-sizing:border-box;
     border-radius:24px;
     background:#202D40;
+    overflow:hidden;
+}
+
+.wow-call-speaker {
+    color:#78A9FF;
+    font-size:24px;
+    line-height:32px;
+    font-weight:bold;
 }
 
 .wow-call-text {
-    margin-top:15px;
+    margin-top:12px;
+    height:126px;
     font-size:28px;
-    line-height:1.65;
+    line-height:1.5;
     white-space:pre-wrap;
     overflow-wrap:anywhere;
+    overflow-y:auto;
+    overflow-x:hidden;
+    touch-action:pan-y;
+    overscroll-behavior:contain;
 }
 
 .wow-call-choices {
     position:absolute;
-    top:825px;
+    top:815px;
     left:30px;
     width:660px;
+    height:250px;
+    overflow-y:auto;
+    overflow-x:hidden;
+    touch-action:pan-y;
+    overscroll-behavior:contain;
 }
 
 .wow-call-choice {
@@ -112,7 +177,14 @@
     color:#EEEEEE;
     font-family:sans-serif;
     font-size:25px;
+    line-height:1.4;
+    white-space:normal;
+    overflow-wrap:anywhere;
     cursor:pointer;
+}
+
+.wow-call-choice:last-child {
+    margin-bottom:0;
 }
 
 .wow-call-choice:active {
@@ -122,7 +194,7 @@
 .wow-call-controls {
     position:absolute;
     left:0;
-    bottom:45px;
+    bottom:35px;
     width:720px;
     display:flex;
     align-items:center;
@@ -134,8 +206,9 @@
     display:flex;
     flex-direction:column;
     align-items:center;
-    gap:15px;
+    gap:12px;
     font-size:24px;
+    line-height:30px;
     color:#EEEEEE;
 }
 
@@ -164,49 +237,49 @@
 
 <div class="wow-call-page">
 
-    <div style="position:absolute;top:55px;left:0;width:720px;text-align:center;font-size:26px;color:#8D9BAE;">
+    <div class="wow-call-title">
 
-        WoW! 音声通話
+        VVOVV! 音声通話
 
     </div>
 
-    <div style="position:absolute;top:155px;left:0;width:720px;text-align:center;">
+    <div class="wow-call-identity">
 
         <div class="wow-call-avatar"></div>
 
-        <div class="wow-call-name" style="margin-top:30px;font-size:45px;font-weight:bold;"></div>
+        <div class="wow-call-name"></div>
 
-        <div class="wow-call-status" style="margin-top:18px;font-size:27px;color:#8D9BAE;">
+        <div class="wow-call-status">
 
             接続中…
 
         </div>
 
-        <div class="wow-call-wave">
+    </div>
 
-            <span style="animation-delay:0s;"></span>
-            <span style="animation-delay:0.2s;"></span>
-            <span style="animation-delay:0.4s;"></span>
-            <span style="animation-delay:0.1s;"></span>
-            <span style="animation-delay:0.5s;"></span>
-            <span style="animation-delay:0.3s;"></span>
-            <span style="animation-delay:0.6s;"></span>
-            <span style="animation-delay:0.2s;"></span>
-            <span style="animation-delay:0.4s;"></span>
+    <div class="wow-call-wave">
 
-        </div>
-
-        <button class="wow-call-audio">
-
-            音声 ON
-
-        </button>
+        <span style="animation-delay:0s;"></span>
+        <span style="animation-delay:0.2s;"></span>
+        <span style="animation-delay:0.4s;"></span>
+        <span style="animation-delay:0.1s;"></span>
+        <span style="animation-delay:0.5s;"></span>
+        <span style="animation-delay:0.3s;"></span>
+        <span style="animation-delay:0.6s;"></span>
+        <span style="animation-delay:0.2s;"></span>
+        <span style="animation-delay:0.4s;"></span>
 
     </div>
 
+    <button class="wow-call-audio">
+
+        音声 ON
+
+    </button>
+
     <div class="wow-call-dialogue">
 
-        <div class="wow-call-speaker" style="color:#78A9FF;font-size:24px;font-weight:bold;"></div>
+        <div class="wow-call-speaker"></div>
 
         <div class="wow-call-text"></div>
 
@@ -341,17 +414,17 @@
 
     // アイコン
 
-    $(".wow-call-name").text(user.name);
+    page.find(".wow-call-name").text(user.name);
 
-    $(".wow-call-speaker").text(user.name);
+    page.find(".wow-call-speaker").text(user.name);
 
-    $(".wow-call-avatar").css(
+    page.find(".wow-call-avatar").css(
         "background",user.color
     );
 
     if (user.icon) {
 
-        $(".wow-call-avatar").append(
+        page.find(".wow-call-avatar").append(
 
             $("<img>").attr("src",user.icon).css({
                 width:"100%",
@@ -363,7 +436,7 @@
 
     } else {
 
-        $(".wow-call-avatar").append(`
+        page.find(".wow-call-avatar").append(`
 
             <svg width="65%" height="65%" viewBox="0 0 24 24" fill="none" stroke="#BBBBBB" stroke-width="1.5" stroke-linecap="round">
 
@@ -435,7 +508,7 @@
 
     function updateAudioButton() {
 
-        $(".wow-call-audio").text(
+        page.find(".wow-call-audio").text(
             state.voice_enabled
                 ? "音声 ON"
                 : "音声 OFF"
@@ -445,7 +518,7 @@
 
     updateAudioButton();
 
-    $(".wow-call-audio").on("click",function(e) {
+    page.find(".wow-call-audio").on("click",function(e) {
 
         e.stopPropagation();
 
@@ -536,7 +609,7 @@
         ) {
 
             console.warn(
-                "WoW! Call Autosave: 保存システムがありません"
+                "VVOVV! Call Autosave: 保存システムがありません"
             );
 
             return;
@@ -552,20 +625,20 @@
             if (result.success) {
 
                 console.log(
-                    "WoW! Call Autosave: 保存完了"
+                    "VVOVV! Call Autosave: 保存完了"
                 );
 
             } else if (result.skipped) {
 
                 console.log(
-                    "WoW! Call Autosave: 保存を省略",
+                    "VVOVV! Call Autosave: 保存を省略",
                     result.reason
                 );
 
             } else {
 
                 console.warn(
-                    "WoW! Call Autosave: 保存失敗",
+                    "VVOVV! Call Autosave: 保存失敗",
                     kag.wowSave.getLastError()
                 );
 
@@ -574,7 +647,7 @@
         } catch(error) {
 
             console.warn(
-                "WoW! Call Autosave:",error
+                "VVOVV! Call Autosave:",error
             );
 
         }
@@ -603,7 +676,7 @@
             )
         );
 
-        $(".wow-call-status").text(
+        page.find(".wow-call-status").text(
             formatTime(seconds)
         );
 
@@ -629,11 +702,13 @@
 
         choiceLocked = false;
 
-        $(".wow-call-text").text(
+        page.find(".wow-call-text").text(
             currentNode.text
-        );
+        ).scrollTop(0);
 
-        $(".wow-call-choices").empty();
+        page.find(".wow-call-choices")
+            .empty()
+            .scrollTop(0);
 
         playAudio(
             currentNode.voice,
@@ -655,7 +730,7 @@
 
             });
 
-            $(".wow-call-choices").append(
+            page.find(".wow-call-choices").append(
                 endButton
             );
 
@@ -689,7 +764,7 @@
 
             });
 
-            $(".wow-call-choices").append(button);
+            page.find(".wow-call-choices").append(button);
 
         });
 
@@ -719,21 +794,21 @@
 
         callStartedTime = gameTime.now();
 
-        $(".wow-call-status").text("00:00");
+        page.find(".wow-call-status").text("00:00");
 
-        $(".wow-call-answer-area").hide();
+        page.find(".wow-call-answer-area").hide();
 
-        $(".wow-call-hangup-label").text(
+        page.find(".wow-call-hangup-label").text(
             "通話終了"
         );
 
-        $(".wow-call-wave").css(
+        page.find(".wow-call-wave").css(
             "display","flex"
         );
 
-        $(".wow-call-audio").show();
+        page.find(".wow-call-audio").show();
 
-        $(".wow-call-dialogue").show();
+        page.find(".wow-call-dialogue").show();
 
         clock = setInterval(updateClock,1000);
 
@@ -867,7 +942,6 @@
         }
 
         // 正常終了時のみオートセーブ
-        // 履歴・時刻・進行状況の確定後に保存
 
         if (completed) {
 
@@ -877,19 +951,19 @@
 
         // 通話終了画面
 
-        $(".wow-call-status").text(
+        page.find(".wow-call-status").text(
             "通話終了"
         );
 
-        $(".wow-call-wave").hide();
+        page.find(".wow-call-wave").hide();
 
-        $(".wow-call-dialogue").hide();
+        page.find(".wow-call-dialogue").hide();
 
-        $(".wow-call-choices").empty();
+        page.find(".wow-call-choices").empty();
 
-        $(".wow-call-controls").hide();
+        page.find(".wow-call-controls").hide();
 
-        $(".wow-call-audio").hide();
+        page.find(".wow-call-audio").hide();
 
         playAudio(
             scenario.endSound,
@@ -917,7 +991,7 @@
 
     // ボタン操作
 
-    $(".wow-call-answer").on("click",function(e) {
+    page.find(".wow-call-answer").on("click",function(e) {
 
         e.stopPropagation();
 
@@ -925,7 +999,7 @@
 
     });
 
-    $(".wow-call-hangup").on("click",function(e) {
+    page.find(".wow-call-hangup").on("click",function(e) {
 
         e.stopPropagation();
 
@@ -941,13 +1015,13 @@
 
     if (phase === "incoming") {
 
-        $(".wow-call-status").text("着信中…");
+        page.find(".wow-call-status").text("着信中…");
 
-        $(".wow-call-answer-area").css(
+        page.find(".wow-call-answer-area").css(
             "display","flex"
         );
 
-        $(".wow-call-hangup-label").text("拒否");
+        page.find(".wow-call-hangup-label").text("拒否");
 
         playAudio(
             scenario.ringtone,
@@ -957,9 +1031,9 @@
 
     } else {
 
-        $(".wow-call-status").text("発信中…");
+        page.find(".wow-call-status").text("発信中…");
 
-        $(".wow-call-hangup-label").text(
+        page.find(".wow-call-hangup-label").text(
             "キャンセル"
         );
 
