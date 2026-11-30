@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -17,6 +16,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="VVOVV!" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+
+    <link rel="preload" href="./data/bgimage/title.png" as="image" />
 
     <link href="./tyrano/tyrano.css" rel="stylesheet" />
     <link href="./tyrano/libs/jquery-ui/jquery-ui.css" rel="stylesheet" />
@@ -112,6 +113,158 @@
     <script src="./tyrano/libs/jsQR.js"></script>
     <script src="./tyrano/libs/anime.min.js"></script>
     <script src="./tyrano/libs/lz-string.min.js"></script>
+
+    <script>
+        /* VVOVV! Scenario Preloader */
+
+        (function () {
+
+            "use strict";
+
+            if (
+                window.location.protocol !== "http:" &&
+                window.location.protocol !== "https:"
+            ) {
+                return;
+            }
+
+            if (typeof window.fetch !== "function") {
+                return;
+            }
+
+            const files = [
+                "register.ks",
+                "home.ks",
+                "talk.ks",
+                "characters.ks",
+                "time.ks",
+                "dialogues.ks",
+                "story.ks",
+                "events.ks",
+                "ending_data.ks",
+                "routes/nagi/dialogues.ks",
+                "routes/nagi/events.ks",
+                "routes/nagi/ending.ks",
+                "navigation.ks",
+                "chat.ks",
+                "circle.ks",
+                "notification.ks",
+                "mypage.ks",
+                "profile.ks",
+                "save.ks",
+                "call.ks",
+                "call_dialogues.ks",
+                "realworld.ks",
+                "realworld_dialogues.ks",
+                "ending.ks",
+                "ending_gallery.ks"
+            ];
+
+            const maxConcurrent = 3;
+
+            let nextIndex = 0;
+            let loaded = 0;
+            let failed = 0;
+            let started = false;
+
+            async function worker() {
+
+                while (nextIndex < files.length) {
+
+                    const file = files[nextIndex++];
+
+                    const url =
+                        "./data/scenario/" + file;
+
+                    try {
+
+                        const response = await fetch(url, {
+                            cache: "default",
+                            credentials: "same-origin"
+                        });
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                "HTTP " + response.status
+                            );
+
+                        }
+
+                        await response.arrayBuffer();
+
+                        loaded++;
+
+                    } catch (error) {
+
+                        failed++;
+
+                        console.warn(
+                            "[VVOVV!] Preload skipped:",
+                            file,
+                            error
+                        );
+
+                    }
+
+                }
+
+            }
+
+            function startPreload() {
+
+                if (started) {
+                    return;
+                }
+
+                started = true;
+
+                console.log(
+                    "[VVOVV!] Scenario preload started."
+                );
+
+                const workers = [];
+
+                for (
+                    let i = 0;
+                    i < maxConcurrent;
+                    i++
+                ) {
+
+                    workers.push(worker());
+
+                }
+
+                Promise.all(workers).then(function () {
+
+                    console.log(
+                        "[VVOVV!] Scenario preload completed.",
+                        {
+                            loaded: loaded,
+                            failed: failed
+                        }
+                    );
+
+                });
+
+            }
+
+            window.addEventListener(
+                "load",
+                function () {
+
+                    window.setTimeout(
+                        startPreload,
+                        300
+                    );
+
+                },
+                { once: true }
+            );
+
+        })();
+    </script>
+
 </head>
 
 <body onselectstart="return false" onContextmenu="return false">
