@@ -1,4 +1,3 @@
-
 ; VVOVV! 通知画面
 
 [clearfix]
@@ -18,7 +17,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     background:#141C29;
     color:#EEEEEE;
     font-family:sans-serif;
@@ -51,7 +50,7 @@
     top:275px;
     left:0;
     width:720px;
-    height:865px;
+    height:calc(865px + var(--wow-extra-height,0px));
     overflow-y:auto;
     overflow-x:hidden;
     touch-action:pan-y;
@@ -89,38 +88,26 @@
     flex-shrink:0;
 }
 
+.wow-notification-empty {
+    text-align:center;
+    color:#8D9BAE;
+    font-size:27px;
+    margin-top:calc(180px + var(--wow-extra-height,0px) / 2);
+}
+
 </style>
 
 <div class="wow-notification-page">
 
     <!-- ヘッダー -->
 
-    <div style="
-        position:absolute;
-        top:40px;
-        left:30px;
-        font-size:43px;
-        font-weight:bold;
-    ">
-
+    <div style="position:absolute;top:40px;left:30px;font-size:43px;font-weight:bold;">
         通知
-
     </div>
 
-    <div style="
-        position:absolute;
-        top:45px;
-        right:35px;
-        color:#78A9FF;
-    ">
+    <div style="position:absolute;top:45px;right:35px;color:#78A9FF;">
 
-        <svg width="48" height="48"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
 
@@ -130,34 +117,20 @@
 
     </div>
 
-    <div style="
-        position:absolute;
-        top:110px;
-        left:30px;
-        font-size:25px;
-        color:#8D9BAE;
-    ">
-
+    <div style="position:absolute;top:110px;left:30px;font-size:25px;color:#8D9BAE;">
         あなたへのお知らせ
-
     </div>
 
     <!-- タブ -->
 
     <div class="wow-notification-tabs">
 
-        <div class="wow-notification-tab"
-            data-filter="all">
-
+        <div class="wow-notification-tab" data-filter="all">
             すべて
-
         </div>
 
-        <div class="wow-notification-tab"
-            data-filter="unread">
-
+        <div class="wow-notification-tab" data-filter="unread">
             未読
-
         </div>
 
     </div>
@@ -225,12 +198,9 @@ function renderNotifications() {
 
         list.append(
 
-            $("<div>").css({
-                textAlign:"center",
-                color:"#8D9BAE",
-                fontSize:"27px",
-                marginTop:"180px"
-            }).text(message)
+            $("<div>")
+                .addClass("wow-notification-empty")
+                .text(message)
 
         );
 
@@ -260,19 +230,11 @@ function renderNotifications() {
             );
 
             var item = $(`
-
-                <div class="wow-notification-card"
-                    data-notification="${notification.id}">
+                <div class="wow-notification-card" data-notification="${notification.id}">
 
                     <div class="wow-notification-avatar">
 
-                        <svg width="48" height="48"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="#A8C5F5"
-                            stroke-width="1.7"
-                            stroke-linecap="round"
-                            stroke-linejoin="round">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#A8C5F5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 
                             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
 
@@ -284,36 +246,17 @@ function renderNotifications() {
 
                     <div style="flex:1;min-width:0;">
 
-                        <div class="wow-notification-name"
-                            style="
-                                font-size:28px;
-                                font-weight:bold;
-                            ">
-                        </div>
+                        <div class="wow-notification-name" style="font-size:28px;font-weight:bold;"></div>
 
-                        <div class="wow-notification-body"
-                            style="
-                                margin-top:10px;
-                                font-size:25px;
-                                line-height:1.6;
-                                overflow-wrap:anywhere;
-                            ">
-                        </div>
+                        <div class="wow-notification-body" style="margin-top:10px;font-size:25px;line-height:1.6;overflow-wrap:anywhere;"></div>
 
-                        <div class="wow-notification-time"
-                            style="
-                                margin-top:12px;
-                                font-size:21px;
-                                color:#8D9BAE;
-                            ">
-                        </div>
+                        <div class="wow-notification-time" style="margin-top:12px;font-size:21px;color:#8D9BAE;"></div>
 
                     </div>
 
                     <div class="wow-notification-dot"></div>
 
                 </div>
-
             `);
 
             item.find(".wow-notification-name")
@@ -354,12 +297,7 @@ function renderNotifications() {
 
                     avatar.append(`
 
-                        <svg width="58" height="58"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="#BBBBBB"
-                            stroke-width="1.7"
-                            stroke-linecap="round">
+                        <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#BBBBBB" stroke-width="1.7" stroke-linecap="round">
 
                             <circle cx="12" cy="8" r="4"/>
 

@@ -1,4 +1,3 @@
-
 ; VVOVV! DM一覧画面
 
 [clearfix]
@@ -18,7 +17,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     background:#141C29;
     color:#EEEEEE;
     font-family:sans-serif;
@@ -30,7 +29,7 @@
     top:175px;
     left:0;
     width:720px;
-    height:965px;
+    height:calc(965px + var(--wow-extra-height,0px));
     overflow-y:auto;
     overflow-x:hidden;
     touch-action:pan-y;
@@ -83,36 +82,23 @@
     cursor:pointer;
 }
 
+.wow-chat-empty {
+    display:none;
+    margin-top:calc(180px + var(--wow-extra-height,0px) / 2);
+    text-align:center;
+}
+
 </style>
 
 <div class="wow-chat-page">
 
-    <div style="
-        position:absolute;
-        top:40px;
-        left:30px;
-        font-size:43px;
-        font-weight:bold;
-    ">
-
+    <div style="position:absolute;top:40px;left:30px;font-size:43px;font-weight:bold;">
         DM
-
     </div>
 
-    <div style="
-        position:absolute;
-        top:45px;
-        right:35px;
-        color:#78A9FF;
-    ">
+    <div style="position:absolute;top:45px;right:35px;color:#78A9FF;">
 
-        <svg width="48" height="48"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 
             <path d="M3 3h18v14H9l-6 4z"/>
 
@@ -122,36 +108,17 @@
 
     </div>
 
-    <div style="
-        position:absolute;
-        top:110px;
-        left:30px;
-        font-size:25px;
-        color:#8D9BAE;
-    ">
-
+    <div style="position:absolute;top:110px;left:30px;font-size:25px;color:#8D9BAE;">
         メッセージ
-
     </div>
 
     <div class="wow-chat-scroll">
 
         <div class="wow-chat-list"></div>
 
-        <div class="wow-chat-empty"
-            style="
-                display:none;
-                margin-top:180px;
-                text-align:center;
-            ">
+        <div class="wow-chat-empty">
 
-            <svg width="110" height="110"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#526681"
-                stroke-width="1.2"
-                stroke-linecap="round"
-                stroke-linejoin="round">
+            <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#526681" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
 
                 <path d="M3 3h18v14H9l-6 4z"/>
 
@@ -159,31 +126,16 @@
 
             </svg>
 
-            <div style="
-                margin-top:30px;
-                font-size:30px;
-                font-weight:bold;
-            ">
-
+            <div style="margin-top:30px;font-size:30px;font-weight:bold;">
                 まだメッセージがありません
-
             </div>
 
-            <div style="
-                margin-top:20px;
-                font-size:24px;
-                color:#8D9BAE;
-                line-height:1.7;
-            ">
-
+            <div style="margin-top:20px;font-size:24px;color:#8D9BAE;line-height:1.7;">
                 気になる人に話しかけてみましょう。
-
             </div>
 
             <button class="wow-chat-explore">
-
                 ユーザーを探す
-
             </button>
 
         </div>
@@ -236,17 +188,11 @@
         }
 
         var item = $(`
-
             <div class="wow-chat-card">
 
                 <div class="wow-chat-avatar">
 
-                    <svg width="65%" height="65%"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="#BBBBBB"
-                        stroke-width="1.5"
-                        stroke-linecap="round">
+                    <svg width="65%" height="65%" viewBox="0 0 24 24" fill="none" stroke="#BBBBBB" stroke-width="1.5" stroke-linecap="round">
 
                         <circle cx="12" cy="8" r="4"/>
 
@@ -258,31 +204,12 @@
 
                 <div style="flex:1;min-width:0;">
 
-                    <div style="
-                        display:flex;
-                        align-items:center;
-                        justify-content:space-between;
-                        gap:15px;
-                    ">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:15px;">
 
-                        <div class="wow-chat-name"
-                            style="
-                                font-size:29px;
-                                font-weight:bold;
-                                overflow:hidden;
-                                text-overflow:ellipsis;
-                                white-space:nowrap;
-                            ">
-                        </div>
+                        <div class="wow-chat-name" style="font-size:29px;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
 
-                        <div style="
-                            font-size:20px;
-                            color:#8D9BAE;
-                            flex-shrink:0;
-                        ">
-
+                        <div style="font-size:20px;color:#8D9BAE;flex-shrink:0;">
                             今日
-
                         </div>
 
                     </div>
@@ -291,13 +218,9 @@
 
                 </div>
 
-                <div style="
-                    font-size:36px;
-                    color:#8D9BAE;
-                ">›</div>
+                <div style="font-size:36px;color:#8D9BAE;">›</div>
 
             </div>
-
         `);
 
         item.find(".wow-chat-name").text(user.name);
@@ -333,9 +256,7 @@
             state.current_page = "chat";
 
             TYRANO.kag.ftag.startTag("jump",{
-
                 storage:"profile.ks"
-
             });
 
         });
@@ -349,9 +270,7 @@
             state.selected_user = user.id;
 
             TYRANO.kag.ftag.startTag("jump",{
-
                 storage:"talk.ks"
-
             });
 
         });

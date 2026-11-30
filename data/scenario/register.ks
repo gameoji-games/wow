@@ -13,7 +13,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     background:#141C29;
     color:#EEEEEE;
     font-family:sans-serif;
@@ -50,7 +50,7 @@
 
 .wow-register-card {
     position:absolute;
-    top:300px;
+    top:calc(300px + var(--wow-extra-height,0px) / 2);
     left:30px;
     width:660px;
     padding:35px;
@@ -97,7 +97,7 @@
 .wow-register-submit {
     position:absolute;
     left:60px;
-    top:1080px;
+    top:calc(1080px + var(--wow-extra-height,0px));
     width:600px;
     height:82px;
     padding:0;
@@ -116,13 +116,23 @@
     cursor:pointer;
 }
 
+.wow-register-footer {
+    position:absolute;
+    top:calc(1205px + var(--wow-extra-height,0px));
+    left:0;
+    width:720px;
+    text-align:center;
+    font-size:19px;
+    color:#8D9BAE;
+}
+
 .wow-register-confirm-overlay {
     display:none;
     position:absolute;
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:100%;
     background:rgba(0,0,0,0.7);
     z-index:1000;
     pointer-events:auto;
@@ -267,7 +277,7 @@
 
     <!-- フッター -->
 
-    <div style="position:absolute;top:1205px;left:0;width:720px;text-align:center;font-size:19px;color:#8D9BAE;">
+    <div class="wow-register-footer">
 
         VVOVV! — Fictional Social Network
 

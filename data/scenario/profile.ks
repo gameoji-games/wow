@@ -1,4 +1,3 @@
-
 ; VVOVV! ユーザープロフィール
 
 [clearfix]
@@ -16,7 +15,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     background:#141C29;
     color:#EEEEEE;
     font-family:sans-serif;
@@ -54,7 +53,7 @@
     top:115px;
     left:0;
     width:720px;
-    height:1165px;
+    height:calc(1165px + var(--wow-extra-height,0px));
     overflow-y:auto;
     overflow-x:hidden;
     touch-action:pan-y;
@@ -143,19 +142,13 @@
 
 </style>
 
-<div class="wow-profile-page">
+<div class="wow-profile-page" data-wow-responsive="profile">
 
     <div class="wow-profile-header">
 
         <button class="wow-user-back">
 
-            <svg width="38" height="38"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 
                 <path d="M15 5L8 12L15 19"/>
 
@@ -164,9 +157,7 @@
         </button>
 
         <div style="font-size:32px;font-weight:bold;">
-
             プロフィール
-
         </div>
 
     </div>
@@ -177,140 +168,63 @@
 
             <div class="wow-profile-cover">
 
-                <div style="
-                    position:absolute;
-                    right:-40px;
-                    top:-100px;
-                    width:300px;
-                    height:300px;
-                    border-radius:50%;
-                    background:rgba(255,255,255,0.07);
-                "></div>
+                <div style="position:absolute;right:-40px;top:-100px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,0.07);"></div>
 
-                <div style="
-                    position:absolute;
-                    right:100px;
-                    bottom:-130px;
-                    width:270px;
-                    height:270px;
-                    border-radius:50%;
-                    background:rgba(255,255,255,0.05);
-                "></div>
+                <div style="position:absolute;right:100px;bottom:-130px;width:270px;height:270px;border-radius:50%;background:rgba(255,255,255,0.05);"></div>
 
             </div>
 
             <div style="padding:25px;">
 
-                <div style="
-                    display:flex;
-                    align-items:center;
-                    gap:25px;
-                ">
+                <div style="display:flex;align-items:center;gap:25px;">
 
                     <div class="wow-user-icon"></div>
 
                     <div style="flex:1;min-width:0;">
 
-                        <div class="wow-user-name"
-                            style="
-                                font-size:35px;
-                                font-weight:bold;
-                                overflow-wrap:anywhere;
-                            ">
-                        </div>
+                        <div class="wow-user-name" style="font-size:35px;font-weight:bold;overflow-wrap:anywhere;"></div>
 
-                        <div class="wow-user-id"
-                            style="
-                                margin-top:8px;
-                                font-size:23px;
-                                color:#8D9BAE;
-                            ">
-                        </div>
+                        <div class="wow-user-id" style="margin-top:8px;font-size:23px;color:#8D9BAE;"></div>
 
                     </div>
 
                 </div>
 
-                <div class="wow-user-bio"
-                    style="
-                        margin-top:30px;
-                        font-size:25px;
-                        line-height:1.6;
-                        overflow-wrap:anywhere;
-                    ">
-                </div>
+                <div class="wow-user-bio" style="margin-top:30px;font-size:25px;line-height:1.6;overflow-wrap:anywhere;"></div>
 
-                <div style="
-                    display:flex;
-                    margin-top:30px;
-                    padding:25px 0;
-                    border-top:2px solid #2C3B50;
-                    border-bottom:2px solid #2C3B50;
-                ">
+                <div style="display:flex;margin-top:30px;padding:25px 0;border-top:2px solid #2C3B50;border-bottom:2px solid #2C3B50;">
 
                     <div style="flex:1;text-align:center;">
 
-                        <div class="wow-following-count"
-                            style="font-size:34px;font-weight:bold;">
-                        </div>
+                        <div class="wow-following-count" style="font-size:34px;font-weight:bold;"></div>
 
-                        <div style="
-                            margin-top:8px;
-                            font-size:22px;
-                            color:#8D9BAE;
-                        ">
-
+                        <div style="margin-top:8px;font-size:22px;color:#8D9BAE;">
                             フォロー
-
                         </div>
 
                     </div>
 
                     <div style="flex:1;text-align:center;">
 
-                        <div class="wow-follower-count"
-                            style="font-size:34px;font-weight:bold;">
-                        </div>
+                        <div class="wow-follower-count" style="font-size:34px;font-weight:bold;"></div>
 
-                        <div style="
-                            margin-top:8px;
-                            font-size:22px;
-                            color:#8D9BAE;
-                        ">
-
+                        <div style="margin-top:8px;font-size:22px;color:#8D9BAE;">
                             フォロワー
-
                         </div>
 
                     </div>
 
                 </div>
 
-                <div style="
-                    display:flex;
-                    gap:15px;
-                    margin-top:25px;
-                ">
+                <div style="display:flex;gap:15px;margin-top:25px;">
 
                     <button class="wow-profile-action wow-follow-button">
-
                         フォロー
-
                     </button>
 
-                    <button class="wow-profile-action wow-dm-button"
-                        style="
-                            background:#2C3B50;
-                            color:#78A9FF;
-                            gap:12px;
-                        ">
+                    <button class="wow-profile-action wow-dm-button" style="background:#2C3B50;color:#78A9FF;gap:12px;">
 
-                        <svg width="30" height="30"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.7"
-                            stroke-linejoin="round">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
 
                             <path d="M3 3h18v14H9l-6 4z"/>
 
@@ -329,56 +243,30 @@
         <div class="wow-profile-tabs">
 
             <div class="wow-profile-tab" data-tab="posts">
-
                 投稿
-
             </div>
 
             <div class="wow-profile-tab" data-tab="album">
-
                 アルバム
-
             </div>
 
             <div class="wow-profile-tab" data-tab="about">
-
                 自己紹介
-
             </div>
 
         </div>
 
         <div class="wow-user-posts"></div>
 
-        <div class="wow-user-album"
-            style="
-                display:none;
-                margin-top:65px;
-                text-align:center;
-                color:#8D9BAE;
-                font-size:26px;
-            ">
+        <div class="wow-user-album" style="display:none;margin-top:65px;text-align:center;color:#8D9BAE;font-size:26px;">
 
             まだ画像がありません
 
         </div>
 
-        <div class="wow-user-about"
-            style="
-                display:none;
-                margin:0 25px 25px;
-                padding:30px;
-                background:#202D40;
-                border-radius:24px;
-            ">
+        <div class="wow-user-about" style="display:none;margin:0 25px 25px;padding:30px;background:#202D40;border-radius:24px;">
 
-            <div class="wow-about-text"
-                style="
-                    font-size:26px;
-                    line-height:1.7;
-                    overflow-wrap:anywhere;
-                ">
-            </div>
+            <div class="wow-about-text" style="font-size:26px;line-height:1.7;overflow-wrap:anywhere;"></div>
 
         </div>
 
@@ -397,9 +285,7 @@
     var state = TYRANO.kag.stat.f;
 
     if (!state.likes) {
-
         state.likes = {};
-
     }
 
     var user = state.characters.find(function(c) {
@@ -409,9 +295,7 @@
     });
 
     if (!user) {
-
         user = state.characters[0];
-
     }
 
     var returnPage = state.current_page || "home";
@@ -425,9 +309,7 @@
     ];
 
     if (allowedPages.indexOf(returnPage) === -1) {
-
         returnPage = "home";
-
     }
 
     function setAvatar(element) {
@@ -452,12 +334,7 @@
 
             element.append(`
 
-                <svg width="65%" height="65%"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#BBBBBB"
-                    stroke-width="1.5"
-                    stroke-linecap="round">
+                <svg width="65%" height="65%" viewBox="0 0 24 24" fill="none" stroke="#BBBBBB" stroke-width="1.5" stroke-linecap="round">
 
                     <circle cx="12" cy="8" r="4"/>
 
@@ -583,44 +460,23 @@
     userPosts.forEach(function(post) {
 
         var item = $(`
-
             <div class="wow-profile-post">
 
-                <div style="
-                    display:flex;
-                    align-items:center;
-                    gap:15px;
-                ">
+                <div style="display:flex;align-items:center;gap:15px;">
 
                     <div class="wow-small-avatar"></div>
 
                     <div style="flex:1;">
 
-                        <div class="wow-post-name"
-                            style="font-size:27px;font-weight:bold;">
-                        </div>
+                        <div class="wow-post-name" style="font-size:27px;font-weight:bold;"></div>
 
-                        <div class="wow-post-time"
-                            style="
-                                margin-top:5px;
-                                font-size:20px;
-                                color:#8D9BAE;
-                            ">
-                        </div>
+                        <div class="wow-post-time" style="margin-top:5px;font-size:20px;color:#8D9BAE;"></div>
 
                     </div>
 
                 </div>
 
-                <div class="wow-post-body"
-                    style="
-                        margin-top:22px;
-                        font-size:27px;
-                        line-height:1.6;
-                        white-space:pre-wrap;
-                        overflow-wrap:anywhere;
-                    ">
-                </div>
+                <div class="wow-post-body" style="margin-top:22px;font-size:27px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;"></div>
 
                 <div style="margin-top:22px;">
 
@@ -629,7 +485,6 @@
                 </div>
 
             </div>
-
         `);
 
         setAvatar(item.find(".wow-small-avatar"));

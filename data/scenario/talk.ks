@@ -19,11 +19,12 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     background:#141C29;
     color:#EEEEEE;
     font-family:sans-serif;
     pointer-events:auto;
+    --wow-talk-panel-height:450px;
 }
 
 .wow-talk-header {
@@ -72,7 +73,7 @@
     position:absolute;
     left:0;
     top:110px;
-    bottom:310px;
+    bottom:var(--wow-talk-panel-height,450px);
     width:720px;
     padding:25px;
     box-sizing:border-box;
@@ -182,27 +183,29 @@
     left:0;
     bottom:0;
     width:720px;
-    height:310px;
-    padding:18px 25px;
+    height:var(--wow-talk-panel-height,450px);
+    padding:25px 25px;
     box-sizing:border-box;
     background:#202D40;
     border-top:2px solid #2C3B50;
     overflow-y:auto;
+    overflow-x:hidden;
+    touch-action:pan-y;
 }
 
 .wow-talk-choice {
     display:block;
     width:100%;
-    min-height:65px;
-    margin-bottom:12px;
-    padding:10px 18px;
+    min-height:85px;
+    margin-bottom:18px;
+    padding:14px 18px;
     box-sizing:border-box;
     border:2px solid #526681;
     border-radius:16px;
     background:#141C29;
     color:#EEEEEE;
     font-family:sans-serif;
-    font-size:25px;
+    font-size:28px;
     text-align:center;
     cursor:pointer;
 }
@@ -252,7 +255,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:100%;
     background:#101010;
     color:#EEEEEE;
     font-size:36px;
@@ -265,19 +268,13 @@
 
 </style>
 
-<div class="wow-talk-page">
+<div class="wow-talk-page" data-wow-responsive="talk">
 
     <div class="wow-talk-header">
 
         <button class="wow-talk-back">
 
-            <svg width="40" height="40"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 
                 <path d="M15 5L8 12L15 19"/>
 
@@ -289,9 +286,7 @@
 
         <div style="flex:1;min-width:0;">
 
-            <div class="wow-talk-name"
-                style="font-size:30px;font-weight:bold;">
-            </div>
+            <div class="wow-talk-name" style="font-size:30px;font-weight:bold;"></div>
 
             <div style="margin-top:5px;font-size:20px;color:#8D9BAE;">
                 オンライン
@@ -301,15 +296,9 @@
 
         <button class="wow-talk-call">
 
-            <svg width="38" height="38"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 
-                <path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2-.6l3 .7a2 2 0 0 1 1.7 2z"/>
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.26a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.69A2 2 0 0 1 22 16.92z"/>
 
             </svg>
 
@@ -321,20 +310,15 @@
 
         <div class="wow-talk-history"></div>
 
-        <div class="wow-talk-typing"
-            style="display:none;color:#8D9BAE;font-size:22px;padding:10px;">
-
+        <div class="wow-talk-typing" style="display:none;color:#8D9BAE;font-size:22px;padding:10px;">
             入力中…
-
         </div>
 
     </div>
 
     <div class="wow-talk-reply-panel">
 
-        <div class="wow-talk-status"
-            style="text-align:center;font-size:21px;color:#8D9BAE;margin-bottom:15px;">
-        </div>
+        <div class="wow-talk-status" style="text-align:center;font-size:21px;color:#8D9BAE;margin-bottom:15px;"></div>
 
         <div class="wow-talk-choices"></div>
 
@@ -353,13 +337,10 @@
 (function() {
 
     var state = TYRANO.kag.stat.f;
-
     var gameTime = TYRANO.kag.wowTime;
 
     var user = state.characters.find(function(c) {
-
         return c.id === state.selected_user;
-
     });
 
     if (!user ||
@@ -377,9 +358,7 @@
     var dialogue = state.dialogues[user.id];
 
     if (!state.conversations) {
-
         state.conversations = {};
-
     }
 
     if (!state.conversations[user.id]) {
@@ -395,34 +374,21 @@
 
     }
 
-    var conversation =
-        state.conversations[user.id];
+    var conversation = state.conversations[user.id];
 
-    var route =
-        state.story.routes[user.id];
+    var route = state.story.routes[user.id];
 
     if (route) {
-
-        route.stage = Math.max(
-            route.stage,1
-        );
-
+        route.stage = Math.max(route.stage,1);
     }
 
     var active = true;
-
     var busy = false;
-
     var transitioning = false;
-
     var timer = null;
-
     var incomingTimer = null;
-
     var noticeTimer = null;
-
     var page = $(".wow-talk-page");
-
     var lastRenderedDay = null;
 
     function isActive() {
@@ -456,12 +422,7 @@
 
             element.append(`
 
-                <svg width="65%" height="65%"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#BBBBBB"
-                    stroke-width="1.5"
-                    stroke-linecap="round">
+                <svg width="65%" height="65%" viewBox="0 0 24 24" fill="none" stroke="#BBBBBB" stroke-width="1.5" stroke-linecap="round">
 
                     <circle cx="12" cy="8" r="4"/>
 
@@ -512,9 +473,7 @@
         noticeTimer = setTimeout(function() {
 
             if (isActive()) {
-
                 $(".wow-talk-notice").hide();
-
             }
 
         },2200);
@@ -526,9 +485,7 @@
     function applyNodeTime(node) {
 
         if (!node || !node.time) {
-
             return true;
-
         }
 
         var time = node.time;
@@ -565,9 +522,7 @@
             : "unknown";
 
         if (lastRenderedDay === day) {
-
             return;
-
         }
 
         lastRenderedDay = day;
@@ -580,9 +535,7 @@
             .addClass("wow-talk-date");
 
         divider.append(
-
             $("<span>").text(dateText)
-
         );
 
         $(".wow-talk-history").append(divider);
@@ -608,20 +561,13 @@
     function renderCallRecord(message) {
 
         var item = $(`
-
             <div class="wow-talk-call-record">
 
                 <div class="wow-talk-record-icon">
 
-                    <svg width="35" height="35"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        stroke-linejoin="round">
+                    <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 
-                        <path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2-.6l3 .7a2 2 0 0 1 1.7 2z"/>
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.26a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.69A2 2 0 0 1 22 16.92z"/>
 
                     </svg>
 
@@ -629,18 +575,13 @@
 
                 <div style="flex:1;min-width:0;">
 
-                    <div class="wow-talk-record-title"
-                        style="font-size:27px;font-weight:bold;">
-                    </div>
+                    <div class="wow-talk-record-title" style="font-size:27px;font-weight:bold;"></div>
 
-                    <div class="wow-talk-record-detail"
-                        style="margin-top:8px;color:#8D9BAE;font-size:23px;">
-                    </div>
+                    <div class="wow-talk-record-detail" style="margin-top:8px;color:#8D9BAE;font-size:23px;"></div>
 
                 </div>
 
             </div>
-
         `);
 
         var text = message.text || "";
@@ -688,8 +629,7 @@
 
         }
 
-        var outgoing =
-            message.sender === "player";
+        var outgoing = message.sender === "player";
 
         var row = $("<div>").addClass(
             "wow-talk-message " +
@@ -702,13 +642,11 @@
             .addClass("wow-talk-bubble")
             .text(message.text);
 
-        var timeLabel =
-            createTimeLabel(message);
+        var timeLabel = createTimeLabel(message);
 
         if (outgoing) {
 
             row.append(timeLabel);
-
             row.append(bubble);
 
         } else {
@@ -719,9 +657,7 @@
             setAvatar(avatar);
 
             row.append(avatar);
-
             row.append(bubble);
-
             row.append(timeLabel);
 
         }
@@ -737,19 +673,13 @@
     function addMessage(sender,text) {
 
         if (sender === "player") {
-
             gameTime.advance(1);
-
         }
 
         var message = {
-
             sender:sender,
-
             text:text,
-
             time:gameTime.now()
-
         };
 
         conversation.history.push(message);
@@ -767,9 +697,7 @@
         active = false;
 
         clearTimeout(timer);
-
         clearTimeout(incomingTimer);
-
         clearTimeout(noticeTimer);
 
     }
@@ -777,13 +705,10 @@
     function transitionTo(storage,text,duration) {
 
         if (!isActive() || transitioning) {
-
             return;
-
         }
 
         transitioning = true;
-
         busy = true;
 
         clearTimeout(incomingTimer);
@@ -807,9 +732,7 @@
             leavePage();
 
             TYRANO.kag.ftag.startTag("jump",{
-
                 storage:storage
-
             });
 
         },duration);
@@ -841,7 +764,6 @@
         }
 
         busy = true;
-
         transitioning = true;
 
         updateCallButton();
@@ -872,11 +794,8 @@
             if (!isActive()) return;
 
             conversation.node = choice.next;
-
             conversation.introduced = false;
-
             conversation.finished = false;
-
             conversation.pending = [];
 
             $(".wow-talk-transition").fadeOut(
@@ -901,15 +820,11 @@
     function openCall(mode) {
 
         if (!isActive() || transitioning) {
-
             return;
-
         }
 
         state.selected_user = user.id;
-
         state.call_mode = mode;
-
         state.call_id = "first_call";
 
         leavePage();
@@ -923,15 +838,11 @@
     function canCall() {
 
         if (user.call_completed) {
-
             return false;
-
         }
 
         if (route && route.ending) {
-
             return false;
-
         }
 
         var event = conversation.event;
@@ -973,15 +884,11 @@
         }
 
         if (conversation.event !== "call_accepted") {
-
             return;
-
         }
 
         if (conversation.incoming_triggered) {
-
             return;
-
         }
 
         setStatus("相手からの返信を待っています");
@@ -991,15 +898,11 @@
         incomingTimer = setTimeout(function() {
 
             if (!isActive() || transitioning) {
-
                 return;
-
             }
 
             if (conversation.event !== "call_accepted") {
-
                 return;
-
             }
 
             conversation.incoming_triggered = true;
@@ -1055,36 +958,27 @@
     function canMeet() {
 
         if (!conversation.finished) {
-
             return false;
-
         }
 
         if (route && route.ending) {
-
             return false;
-
         }
 
         if (
             conversation.event !== "meeting_accepted"
         ) {
-
             return false;
-
         }
 
         if (
             conversation.pending &&
             conversation.pending.length > 0
         ) {
-
             return false;
-
         }
 
-        var key =
-            user.id + "_first_meeting";
+        var key = user.id + "_first_meeting";
 
         var progress =
             state.realworld_progress
@@ -1110,7 +1004,6 @@
         }
 
         state.selected_user = user.id;
-
         state.realworld_id = "first_meeting";
 
         transitionTo(
@@ -1144,24 +1037,18 @@
     function getEndingRule() {
 
         if (!conversation.finished) {
-
             return null;
-
         }
 
         if (
             conversation.pending &&
             conversation.pending.length > 0
         ) {
-
             return null;
-
         }
 
         if (route && route.ending) {
-
             return null;
-
         }
 
         var data = state.ending_data
@@ -1169,9 +1056,7 @@
             : null;
 
         if (!data || !data.rules || !data.endings) {
-
             return null;
-
         }
 
         var affection = user.affection || 0;
@@ -1181,27 +1066,21 @@
             if (
                 rule.event !== conversation.event
             ) {
-
                 return false;
-
             }
 
             if (
                 typeof rule.minAffection === "number" &&
                 affection < rule.minAffection
             ) {
-
                 return false;
-
             }
 
             if (
                 typeof rule.maxAffection === "number" &&
                 affection > rule.maxAffection
             ) {
-
                 return false;
-
             }
 
             return !!data.endings[rule.ending];
@@ -1476,8 +1355,7 @@
 
             if (!isActive()) return;
 
-            var text =
-                conversation.pending.shift();
+            var text = conversation.pending.shift();
 
             addMessage(user.id,text);
 
@@ -1527,9 +1405,7 @@
         e.stopPropagation();
 
         if (!isActive() || transitioning) {
-
             return;
-
         }
 
         leavePage();
@@ -1547,9 +1423,7 @@
         e.stopPropagation();
 
         if (!isActive() || transitioning) {
-
             return;
-
         }
 
         if (route && route.ending) {
@@ -1619,6 +1493,22 @@
     }
 
     scrollBottom();
+
+    // 可変レイアウト適用後のスクロール位置調整
+
+    window.requestAnimationFrame(function() {
+
+        window.requestAnimationFrame(function() {
+
+            if (isActive()) {
+
+                scrollBottom();
+
+            }
+
+        });
+
+    });
 
 })();
 

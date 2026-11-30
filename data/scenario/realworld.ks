@@ -1,4 +1,4 @@
-; VVOVV! 現実世界イベントシステム・オートセーブ対応
+; VVOVV! 現実世界イベントシステム・可変レイアウト・オートセーブ対応
 
 [clearfix]
 [cm]
@@ -17,7 +17,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     overflow:hidden;
     background:#141C29;
     color:#EEEEEE;
@@ -39,7 +39,7 @@
     left:0;
     top:100px;
     width:720px;
-    height:900px;
+    height:calc(900px + var(--wow-extra-height,0px));
     background-position:center bottom;
     background-repeat:no-repeat;
     background-size:contain;
@@ -69,7 +69,7 @@
 
 .wow-real-placeholder {
     position:absolute;
-    top:220px;
+    top:calc(220px + var(--wow-extra-height,0px) / 2);
     left:160px;
     width:400px;
     height:480px;
@@ -86,11 +86,16 @@
     bottom:25px;
     width:670px;
     min-height:300px;
+    max-height:calc(100% - 200px);
     padding:30px;
     box-sizing:border-box;
     border:2px solid #526681;
     border-radius:24px;
     background:rgba(20,28,41,0.95);
+    overflow-y:auto;
+    overflow-x:hidden;
+    touch-action:pan-y;
+    overscroll-behavior:contain;
 }
 
 .wow-real-speaker {
@@ -151,7 +156,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:100%;
     background:#101010;
     color:#EEEEEE;
     font-size:36px;
@@ -164,7 +169,7 @@
 
 </style>
 
-<div class="wow-real-page">
+<div class="wow-real-page" data-wow-responsive="realworld">
 
     <div class="wow-real-background"></div>
 
@@ -217,15 +222,11 @@
 (function() {
 
     var kag = TYRANO.kag;
-
     var state = kag.stat.f;
-
     var gameTime = kag.wowTime;
 
     var user = state.characters.find(function(c) {
-
         return c.id === state.selected_user;
-
     });
 
     var conversation =
@@ -252,9 +253,7 @@
     }
 
     if (!state.realworld_progress) {
-
         state.realworld_progress = {};
-
     }
 
     var progressKey =
@@ -263,25 +262,15 @@
     if (!state.realworld_progress[progressKey]) {
 
         state.realworld_progress[progressKey] = {
-
             node:scenario.start,
-
             completed:false,
-
             started:false,
-
             startedTime:null,
-
             endedTime:null,
-
             returnedTime:null,
-
             location:"",
-
             background:null,
-
             character:null
-
         };
 
     }
@@ -292,11 +281,8 @@
     var page = $(".wow-real-page");
 
     var active = true;
-
     var locked = false;
-
     var currentNode = null;
-
     var audio = null;
 
     function isActive() {
@@ -311,29 +297,20 @@
     function applyTime(time) {
 
         if (!time) {
-
             return true;
-
         }
 
         var result = gameTime.moveTo(
-
             time.day,
-
             time.hour,
-
             time.minute
-
         );
 
         if (result === false) {
 
             console.warn(
-
                 "VVOVV! 現実世界の指定日時に移動できません",
-
                 time
-
             );
 
             return false;
@@ -349,9 +326,7 @@
     function initializeSceneTime() {
 
         if (progress.started) {
-
             return;
-
         }
 
         applyTime(scenario.startTime);
@@ -369,9 +344,7 @@
         $(".wow-real-datetime").text(
 
             gameTime.formatDateTime(
-
                 gameTime.now()
-
             )
 
         );
@@ -385,9 +358,7 @@
         if (audio) {
 
             audio.pause();
-
             audio.currentTime = 0;
-
             audio = null;
 
         }
@@ -595,9 +566,7 @@
         // DM画面へ戻る
 
         kag.ftag.startTag("jump",{
-
             storage:"talk.ks"
-
         });
 
     }
@@ -691,6 +660,8 @@
 
                 });
 
+            page.find(".wow-real-panel").scrollTop(0);
+
             return;
 
         }
@@ -742,6 +713,10 @@
         $(".wow-real-choices").empty();
 
         $(".wow-real-next").hide();
+
+        // 新しい会話の先頭へ戻す
+
+        page.find(".wow-real-panel").scrollTop(0);
 
         playVoice(node.voice);
 

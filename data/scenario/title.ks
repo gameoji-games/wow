@@ -1,4 +1,3 @@
-
 ; VVOVV! タイトル画面
 
 [clearfix]
@@ -14,7 +13,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     background:#141C29;
     color:#EEEEEE;
     font-family:sans-serif;
@@ -26,7 +25,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:100%;
     background-image:linear-gradient(to bottom,rgba(20,28,41,0.08) 0%,rgba(20,28,41,0.05) 35%,rgba(20,28,41,0.65) 60%,#141C29 80%),url('./data/bgimage/title.png');
     background-position:center center;
     background-size:cover;
@@ -45,6 +44,51 @@
     letter-spacing:4px;
     color:#FFFFFF;
     text-shadow:0 4px 25px rgba(0,0,0,0.35);
+}
+
+.wow-title-catchcopy {
+    position:absolute;
+    top:290px;
+    left:0;
+    width:720px;
+    text-align:center;
+    font-size:24px;
+    font-weight:normal;
+    letter-spacing:3px;
+    color:#FFFFFF;
+    text-shadow:0 2px 10px rgba(0,0,0,0.6);
+}
+
+.wow-title-message {
+    position:absolute;
+    bottom:500px;
+    left:40px;
+    width:640px;
+    text-align:center;
+    font-size:30px;
+    font-weight:normal;
+    letter-spacing:2px;
+    color:#DCE5F5;
+}
+
+.wow-title-footer {
+    position:absolute;
+    top:calc(1165px + var(--wow-extra-height,0px));
+    left:0;
+    width:720px;
+    text-align:center;
+    font-size:19px;
+    color:#8D9BAE;
+}
+
+.wow-title-version {
+    position:absolute;
+    top:calc(1205px + var(--wow-extra-height,0px));
+    left:0;
+    width:720px;
+    text-align:center;
+    font-size:17px;
+    color:#8D9BAE;
 }
 
 .wow-title-register,
@@ -66,12 +110,14 @@
 }
 
 .wow-title-register {
+    top:calc(875px + var(--wow-extra-height,0px)) !important;
     background:#78A9FF !important;
     color:#141C29 !important;
     border:2px solid #78A9FF !important;
 }
 
 .wow-title-login {
+    top:calc(985px + var(--wow-extra-height,0px)) !important;
     background:#202D40 !important;
     color:#EEEEEE !important;
     border:2px solid #526681 !important;
@@ -81,64 +127,25 @@
 
 <div class="wow-title-page">
 
-    <!-- 背景画像 -->
-
     <div class="wow-title-art"></div>
-
-    <!-- ロゴ -->
 
     <div class="wow-title-logo">VVOVV!</div>
 
-    <!-- ロゴ下のキャッチコピー -->
+    <div class="wow-title-catchcopy">
+        ここから、誰かとつながる。
+    </div>
 
-    <div style="
-        position:absolute;
-        top:290px;
-        left:0;
-        width:720px;
-        text-align:center;
-        font-size:24px;
-        font-weight:normal;
-        letter-spacing:3px;
-        color:#FFFFFF;
-        text-shadow:0 2px 10px rgba(0,0,0,0.6);
-    ">ここから、誰かとつながる。</div>
+    <div class="wow-title-message" style="top:calc(780px + var(--wow-extra-height,0px));bottom:auto;">
+        あなたの日常に、新しい出会いを。
+    </div>
 
-    <!-- メインメッセージ -->
+    <div class="wow-title-footer">
+        VVOVV! — Fictional Social Network
+    </div>
 
-    <div style="
-        position:absolute;
-        top:780px;
-        left:40px;
-        width:640px;
-        text-align:center;
-        font-size:30px;
-        font-weight:normal;
-        letter-spacing:2px;
-        color:#DCE5F5;
-    ">あなたの日常に、新しい出会いを。</div>
-
-    <!-- フッター -->
-
-    <div style="
-        position:absolute;
-        top:1165px;
-        left:0;
-        width:720px;
-        text-align:center;
-        font-size:19px;
-        color:#8D9BAE;
-    ">VVOVV! — Fictional Social Network</div>
-
-    <div style="
-        position:absolute;
-        top:1205px;
-        left:0;
-        width:720px;
-        text-align:center;
-        font-size:17px;
-        color:#8D9BAE;
-    ">Version 1.0</div>
+    <div class="wow-title-version">
+        Version 1.0
+    </div>
 
 </div>
 

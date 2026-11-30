@@ -1,4 +1,3 @@
-
 ; VVOVV! マイページ
 
 [clearfix]
@@ -18,7 +17,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     background:#141C29;
     color:#EEEEEE;
     font-family:sans-serif;
@@ -30,7 +29,7 @@
     top:125px;
     left:0;
     width:720px;
-    height:1015px;
+    height:calc(1015px + var(--wow-extra-height,0px));
     overflow-y:auto;
     overflow-x:hidden;
     touch-action:pan-y;
@@ -126,14 +125,14 @@
     left:0;
     top:0;
     width:720px;
-    height:1140px;
+    height:calc(1140px + var(--wow-extra-height,0px));
     background:rgba(0,0,0,0.65);
     z-index:90;
 }
 
 .wow-my-edit-panel {
     position:absolute;
-    top:220px;
+    top:calc(220px + var(--wow-extra-height,0px) / 2);
     left:30px;
     width:660px;
     padding:35px;
@@ -249,7 +248,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:100%;
     background:rgba(0,0,0,0.7);
     z-index:1000;
     pointer-events:auto;
@@ -313,19 +312,14 @@
 <div class="wow-mypage">
 
     <div style="position:absolute;top:40px;left:30px;font-size:43px;font-weight:bold;">
-
         マイページ
-
     </div>
 
     <div style="position:absolute;top:45px;right:35px;color:#78A9FF;">
 
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-
             <circle cx="12" cy="8" r="4"/>
-
             <path d="M4 21V19C4 12 20 12 20 19V21"/>
-
         </svg>
 
     </div>
@@ -351,11 +345,8 @@
                     <div class="wow-my-avatar">
 
                         <svg width="85" height="85" viewBox="0 0 24 24" fill="none" stroke="#A8C5F5" stroke-width="1.5" stroke-linecap="round">
-
                             <circle cx="12" cy="8" r="4"/>
-
                             <path d="M4 21V19C4 12 20 12 20 19V21"/>
-
                         </svg>
 
                     </div>
@@ -365,9 +356,7 @@
                         <div class="wow-player-name" style="font-size:35px;font-weight:bold;overflow-wrap:anywhere;"></div>
 
                         <div style="margin-top:8px;font-size:23px;color:#8D9BAE;">
-
                             &#64;player
-
                         </div>
 
                     </div>
@@ -379,27 +368,18 @@
                 <div style="display:flex;margin-top:30px;padding:25px 0;border-top:2px solid #2C3B50;border-bottom:2px solid #2C3B50;">
 
                     <div class="wow-my-stat">
-
                         <div class="wow-my-following-count" style="font-size:34px;font-weight:bold;">0</div>
-
                         <div style="margin-top:8px;font-size:21px;color:#8D9BAE;">フォロー</div>
-
                     </div>
 
                     <div class="wow-my-stat">
-
                         <div class="wow-my-follower-count" style="font-size:34px;font-weight:bold;">0</div>
-
                         <div style="margin-top:8px;font-size:21px;color:#8D9BAE;">フォロワー</div>
-
                     </div>
 
                     <div class="wow-my-stat">
-
                         <div class="wow-my-post-count" style="font-size:34px;font-weight:bold;">0</div>
-
                         <div style="margin-top:8px;font-size:21px;color:#8D9BAE;">投稿</div>
-
                     </div>
 
                 </div>
@@ -421,19 +401,14 @@
                 <div class="wow-my-game-icon">
 
                     <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-
                         <path d="M4 3h13l4 4v14H3V3z"/>
-
                         <path d="M7 3v7h10V3"/>
-
                         <path d="M7 21v-7h10v7"/>
-
                     </svg>
 
                 </div>
 
                 <span>セーブ・ロード</span>
-
                 <span class="wow-my-game-arrow">›</span>
 
             </button>
@@ -443,21 +418,15 @@
                 <div class="wow-my-game-icon">
 
                     <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-
                         <path d="M8 3h8v7a4 4 0 0 1-8 0z"/>
-
                         <path d="M8 5H4v3a4 4 0 0 0 4 4"/>
-
                         <path d="M16 5h4v3a4 4 0 0 1-4 4"/>
-
                         <path d="M12 14v6M8 21h8"/>
-
                     </svg>
 
                 </div>
 
                 <span>エンディング記録</span>
-
                 <span class="wow-my-game-arrow">›</span>
 
             </button>
@@ -467,17 +436,13 @@
                 <div class="wow-my-game-icon">
 
                     <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-
                         <path d="M10 4H4v16h6"/>
-
                         <path d="M9 12h12M16 7l5 5-5 5"/>
-
                     </svg>
 
                 </div>
 
                 <span>タイトルへ戻る</span>
-
                 <span class="wow-my-game-arrow">›</span>
 
             </button>
@@ -487,11 +452,8 @@
         <!-- タブ -->
 
         <div class="wow-my-tabs">
-
             <div class="wow-my-tab" data-tab="posts">投稿</div>
-
             <div class="wow-my-tab" data-tab="following">フォロー中</div>
-
         </div>
 
         <div class="wow-my-posts"></div>
@@ -509,23 +471,17 @@
         <div class="wow-my-edit-panel">
 
             <div style="font-size:34px;font-weight:bold;margin-bottom:30px;">
-
                 プロフィール編集
-
             </div>
 
             <div style="font-size:25px;margin-bottom:15px;">
-
                 ニックネーム
-
             </div>
 
             <input class="wow-my-edit-input" type="text" maxlength="20" autocomplete="off">
 
             <div style="font-size:25px;margin-top:30px;margin-bottom:15px;">
-
                 自己紹介
-
             </div>
 
             <textarea class="wow-my-edit-bio" maxlength="100" placeholder="100文字以内"></textarea>
@@ -553,23 +509,16 @@
         <div class="wow-my-title-panel">
 
             <div style="font-size:34px;font-weight:bold;">
-
                 タイトルへ戻る
-
             </div>
 
             <div style="margin-top:25px;font-size:26px;line-height:1.7;color:#AAB6C9;">
-
                 保存していない進行状況は失われる可能性があります。タイトルへ戻りますか？
-
             </div>
 
             <div class="wow-my-title-buttons">
-
                 <div class="wow-my-title-cancel">キャンセル</div>
-
                 <div class="wow-my-title-confirm">戻る</div>
-
             </div>
 
         </div>
@@ -585,36 +534,24 @@
 (function() {
 
     var kag = TYRANO.kag;
-
     var state = kag.stat.f;
-
     var active = true;
-
     var noticeTimer = null;
-
     var page = $(".wow-mypage");
-
-    var titleOverlay =
-        page.find(".wow-my-title-overlay");
+    var titleOverlay = page.find(".wow-my-title-overlay");
 
     // 初期データ
 
     if (typeof state.player_bio !== "string") {
-
         state.player_bio = "";
-
     }
 
     if (typeof state.player_followers !== "number") {
-
         state.player_followers = 0;
-
     }
 
     if (!state.player_posts) {
-
         state.player_posts = [];
-
     }
 
     // 画面移動
@@ -630,9 +567,7 @@
         titleOverlay.hide();
 
         kag.ftag.startTag("jump",{
-
             storage:storage
-
         });
 
     }
@@ -649,13 +584,8 @@
 
         noticeTimer = setTimeout(function() {
 
-            if (
-                active &&
-                page.closest("body").length > 0
-            ) {
-
+            if (active && page.closest("body").length > 0) {
                 page.find(".wow-my-notice").hide();
-
             }
 
         },2500);
@@ -674,13 +604,9 @@
             state.player_bio || "自己紹介はまだありません。"
         );
 
-        var following = state.characters.filter(
-            function(user) {
-
-                return user.followed;
-
-            }
-        );
+        var following = state.characters.filter(function(user) {
+            return user.followed;
+        });
 
         page.find(".wow-my-following-count").text(
             following.length
@@ -721,51 +647,49 @@
 
         }
 
-        state.player_posts.slice().reverse().forEach(
-            function(post) {
+        state.player_posts.slice().reverse().forEach(function(post) {
 
-                var item = $("<div>").css({
-                    margin:"0 25px 20px",
-                    padding:"25px",
-                    background:"#202D40",
-                    borderRadius:"24px"
-                });
+            var item = $("<div>").css({
+                margin:"0 25px 20px",
+                padding:"25px",
+                background:"#202D40",
+                borderRadius:"24px"
+            });
 
-                item.append(
+            item.append(
 
-                    $("<div>").css({
-                        fontSize:"28px",
-                        fontWeight:"bold"
-                    }).text(state.player_name || "ゲスト")
+                $("<div>").css({
+                    fontSize:"28px",
+                    fontWeight:"bold"
+                }).text(state.player_name || "ゲスト")
 
-                );
+            );
 
-                item.append(
+            item.append(
 
-                    $("<div>").css({
-                        marginTop:"15px",
-                        fontSize:"26px",
-                        lineHeight:"1.6",
-                        whiteSpace:"pre-wrap",
-                        overflowWrap:"anywhere"
-                    }).text(post.body)
+                $("<div>").css({
+                    marginTop:"15px",
+                    fontSize:"26px",
+                    lineHeight:"1.6",
+                    whiteSpace:"pre-wrap",
+                    overflowWrap:"anywhere"
+                }).text(post.body)
 
-                );
+            );
 
-                item.append(
+            item.append(
 
-                    $("<div>").css({
-                        marginTop:"15px",
-                        fontSize:"21px",
-                        color:"#8D9BAE"
-                    }).text(post.time || "")
+                $("<div>").css({
+                    marginTop:"15px",
+                    fontSize:"21px",
+                    color:"#8D9BAE"
+                }).text(post.time || "")
 
-                );
+            );
 
-                list.append(item);
+            list.append(item);
 
-            }
-        );
+        });
 
     }
 
@@ -773,18 +697,13 @@
 
     function renderMyFollowing() {
 
-        var list =
-            page.find(".wow-my-following-list");
+        var list = page.find(".wow-my-following-list");
 
         list.empty();
 
-        var following = state.characters.filter(
-            function(user) {
-
-                return user.followed;
-
-            }
-        );
+        var following = state.characters.filter(function(user) {
+            return user.followed;
+        });
 
         if (following.length === 0) {
 
@@ -806,17 +725,13 @@
         following.forEach(function(user) {
 
             var item = $(`
-
                 <div class="wow-my-follow-user">
 
                     <div class="wow-my-small-avatar">
 
                         <svg width="55" height="55" viewBox="0 0 24 24" fill="none" stroke="#BBBBBB" stroke-width="1.5" stroke-linecap="round">
-
                             <circle cx="12" cy="8" r="4"/>
-
                             <path d="M4 21V19C4 12 20 12 20 19V21"/>
-
                         </svg>
 
                     </div>
@@ -832,17 +747,13 @@
                     <div style="font-size:38px;color:#8D9BAE;">›</div>
 
                 </div>
-
             `);
 
-            item.find(".wow-my-follow-name")
-                .text(user.name);
+            item.find(".wow-my-follow-name").text(user.name);
 
-            item.find(".wow-my-follow-bio")
-                .text(user.bio);
+            item.find(".wow-my-follow-bio").text(user.bio);
 
-            var avatar =
-                item.find(".wow-my-small-avatar");
+            var avatar = item.find(".wow-my-small-avatar");
 
             avatar.css("background",user.color);
 
@@ -962,11 +873,9 @@
 
         e.stopPropagation();
 
-        var nickname =
-            page.find(".wow-my-edit-input").val().trim();
+        var nickname = page.find(".wow-my-edit-input").val().trim();
 
-        var bio =
-            page.find(".wow-my-edit-bio").val().trim();
+        var bio = page.find(".wow-my-edit-bio").val().trim();
 
         if (nickname === "") {
 
@@ -1002,9 +911,7 @@
 
         if (!kag.wowSave) {
 
-            showNotice(
-                "セーブ管理システムを読み込めません"
-            );
+            showNotice("セーブ管理システムを読み込めません");
 
             return;
 

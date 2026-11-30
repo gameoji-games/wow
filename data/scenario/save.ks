@@ -1,5 +1,4 @@
-
-; VVOVV! セーブ・ロード画面
+; VVOVV! セーブ・ロード画面・可変レイアウト対応
 
 [clearfix]
 [cm]
@@ -14,7 +13,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     background:#141C29;
     color:#EEEEEE;
     font-family:sans-serif;
@@ -84,6 +83,7 @@
     overflow-y:auto;
     overflow-x:hidden;
     touch-action:pan-y;
+    overscroll-behavior:contain;
 }
 
 .wow-save-card {
@@ -194,7 +194,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:100%;
     background:rgba(0,0,0,0.7);
     z-index:1000;
     pointer-events:auto;
@@ -268,7 +268,7 @@
 
 </style>
 
-<div class="wow-save-page">
+<div class="wow-save-page" data-wow-responsive="save">
 
     <div class="wow-save-header">
 
@@ -376,9 +376,7 @@
         overlay.hide();
 
         kag.ftag.startTag("jump",{
-
             storage:storage
-
         });
 
     }
@@ -477,7 +475,6 @@
         if (!time) return "日時不明";
 
         var weekdays = [
-
             "水曜日",
             "木曜日",
             "金曜日",
@@ -485,20 +482,15 @@
             "日曜日",
             "月曜日",
             "火曜日"
-
         ];
 
         var weekday =
             weekdays[(time.day - 1) % 7] || "";
 
         return time.day + "日目 " +
-
             weekday + " " +
-
             String(time.hour).padStart(2,"0") +
-
             ":" +
-
             String(time.minute).padStart(2,"0");
 
     }
@@ -618,9 +610,7 @@
             var isAuto = slot === "auto";
 
             var label = isAuto
-
                 ? "オートセーブ"
-
                 : "SLOT " +
                     String(slot).padStart(2,"0");
 
@@ -754,10 +744,8 @@
                         "ロード",
 
                         fromTitle
-
                             ? label +
                               "からゲームを再開しますか？"
-
                             : "保存されていない現在の進行状況は失われます。ロードしますか？",
 
                         "ロードする",
@@ -895,9 +883,7 @@
         jump(
 
             fromTitle
-
                 ? "title.ks"
-
                 : "mypage.ks"
 
         );

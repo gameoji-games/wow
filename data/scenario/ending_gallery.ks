@@ -1,5 +1,4 @@
-
-; VVOVV! エンディング記録画面
+; VVOVV! エンディング記録画面・可変レイアウト・未達成情報非公開対応
 
 [clearfix]
 [cm]
@@ -17,7 +16,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     background:#141C29;
     color:#EEEEEE;
     font-family:sans-serif;
@@ -63,10 +62,11 @@
     top:135px;
     left:0;
     width:720px;
-    height:1040px;
+    height:calc(1040px + var(--wow-extra-height,0px));
     overflow-y:auto;
     overflow-x:hidden;
     touch-action:pan-y;
+    overscroll-behavior:contain;
 }
 
 .wow-gallery-summary {
@@ -216,7 +216,7 @@
 
 </style>
 
-<div class="wow-gallery-page">
+<div class="wow-gallery-page" data-wow-responsive="ending_gallery">
 
     <div class="wow-gallery-header">
 
@@ -418,9 +418,18 @@
 
     }
 
+    // 未達成エンディングの表示番号
+
+    function formatEndingNumber(index) {
+
+        return "ENDING " +
+            String(index + 1).padStart(2,"0");
+
+    }
+
     // エンディングカード
 
-    function createEndingCard(userId,endingId,ending) {
+    function createEndingCard(userId,endingId,ending,index) {
 
         var unlocked =
             isUnlocked(userId,endingId);
@@ -435,8 +444,7 @@
             .addClass("wow-gallery-ending-info");
 
         var label = $("<div>")
-            .addClass("wow-gallery-ending-label")
-            .text(ending.label || endingId);
+            .addClass("wow-gallery-ending-label");
 
         var title = $("<div>")
             .addClass("wow-gallery-ending-title");
@@ -446,12 +454,16 @@
 
         if (unlocked) {
 
+            // 達成済みの場合のみ正式情報を表示
+
             icon.text(ending.symbol || "✓");
 
             icon.css(
                 "color",
                 ending.color || "#78A9FF"
             );
+
+            label.text(ending.label || endingId);
 
             label.css(
                 "color",
@@ -466,7 +478,11 @@
 
         } else {
 
+            // 未達成の場合は種類・タイトル・色を非公開
+
             icon.append(createLockIcon());
+
+            label.text(formatEndingNumber(index));
 
             label.css("color","#8D9BAE");
 
@@ -602,7 +618,7 @@
 
             route.append(header);
 
-            endingIds.forEach(function(endingId) {
+            endingIds.forEach(function(endingId,index) {
 
                 route.append(
 
@@ -612,7 +628,9 @@
 
                         endingId,
 
-                        data.endings[endingId]
+                        data.endings[endingId],
+
+                        index
 
                     )
 

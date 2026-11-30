@@ -1,5 +1,4 @@
-
-; VVOVV! 共通エンディングシステム
+; VVOVV! 共通エンディングシステム・可変レイアウト対応
 
 [clearfix]
 [cm]
@@ -17,7 +16,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     overflow:hidden;
     background:#141C29;
     color:#EEEEEE;
@@ -104,8 +103,12 @@
     top:650px;
     left:55px;
     width:610px;
-    height:300px;
+    height:calc(300px + var(--wow-extra-height,0px));
     overflow-y:auto;
+    overflow-x:hidden;
+    touch-action:pan-y;
+    overscroll-behavior:contain;
+    overflow-wrap:anywhere;
     text-align:center;
     font-size:28px;
     line-height:1.9;
@@ -118,7 +121,7 @@
 .wow-ending-return {
     position:absolute;
     left:60px;
-    top:1010px;
+    top:calc(1010px + var(--wow-extra-height,0px));
     width:600px;
     height:90px;
     border:2px solid #526681;
@@ -132,7 +135,7 @@
 
 .wow-ending-record-status {
     position:absolute;
-    top:1125px;
+    top:calc(1125px + var(--wow-extra-height,0px));
     left:35px;
     width:650px;
     text-align:center;
@@ -142,7 +145,7 @@
 
 .wow-ending-footer {
     position:absolute;
-    top:1190px;
+    top:calc(1190px + var(--wow-extra-height,0px));
     left:0;
     width:720px;
     text-align:center;
@@ -152,7 +155,7 @@
 
 </style>
 
-<div class="wow-ending-page">
+<div class="wow-ending-page" data-wow-responsive="ending">
 
     <div class="wow-ending-background"></div>
 

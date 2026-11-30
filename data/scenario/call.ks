@@ -1,5 +1,4 @@
-
-; VVOVV! 通話システム・スマートフォン表示最適化・オートセーブ対応
+; VVOVV! 通話システム・可変レイアウト・オートセーブ対応
 
 [clearfix]
 [cm]
@@ -18,7 +17,7 @@
     left:0;
     top:0;
     width:720px;
-    height:1280px;
+    height:var(--wow-height,1280px);
     background:linear-gradient(180deg,#253751,#141C29 65%);
     color:#EEEEEE;
     font-family:sans-serif;
@@ -124,7 +123,7 @@
     top:575px;
     left:30px;
     width:660px;
-    height:220px;
+    height:calc(220px + var(--wow-extra-height,0px) / 2);
     padding:25px;
     box-sizing:border-box;
     border-radius:24px;
@@ -141,7 +140,7 @@
 
 .wow-call-text {
     margin-top:12px;
-    height:126px;
+    height:calc(126px + var(--wow-extra-height,0px) / 2);
     font-size:28px;
     line-height:1.5;
     white-space:pre-wrap;
@@ -154,10 +153,10 @@
 
 .wow-call-choices {
     position:absolute;
-    top:815px;
+    top:calc(815px + var(--wow-extra-height,0px) / 2);
     left:30px;
     width:660px;
-    height:250px;
+    height:calc(250px + var(--wow-extra-height,0px) / 2);
     overflow-y:auto;
     overflow-x:hidden;
     touch-action:pan-y;
@@ -235,7 +234,7 @@
 
 </style>
 
-<div class="wow-call-page">
+<div class="wow-call-page" data-wow-responsive="call">
 
     <div class="wow-call-title">
 
@@ -336,15 +335,11 @@
 (function() {
 
     var kag = TYRANO.kag;
-
     var state = kag.stat.f;
-
     var gameTime = kag.wowTime;
 
     var user = state.characters.find(function(c) {
-
         return c.id === state.selected_user;
-
     });
 
     var conversation = user
@@ -371,9 +366,7 @@
     }
 
     if (typeof state.voice_enabled !== "boolean") {
-
         state.voice_enabled = true;
-
     }
 
     var page = $(".wow-call-page");
@@ -393,23 +386,17 @@
     var storySeconds = 0;
 
     var startedAt = 0;
-
     var callStartedTime = null;
-
     var callAttemptTime = gameTime.now();
 
     var clock = null;
-
     var connectTimer = null;
-
     var audio = null;
 
     var currentNode = null;
-
     var currentNodeId = null;
 
     var completed = false;
-
     var choiceLocked = false;
 
     // アイコン
@@ -457,9 +444,7 @@
         if (audio) {
 
             audio.pause();
-
             audio.currentTime = 0;
-
             audio = null;
 
         }
@@ -473,9 +458,7 @@
         if (!file) return;
 
         if (!force && !state.voice_enabled) {
-
             return;
-
         }
 
         try {
@@ -577,9 +560,7 @@
     function getStoryDuration(success) {
 
         if (phase !== "connected") {
-
             return 0;
-
         }
 
         if (
@@ -749,9 +730,7 @@
                 e.stopPropagation();
 
                 if (!active || choiceLocked) {
-
                     return;
-
                 }
 
                 choiceLocked = true;
@@ -775,9 +754,7 @@
     function startCall() {
 
         if (!active || phase === "connected") {
-
             return;
-
         }
 
         clearTimeout(connectTimer);
@@ -787,7 +764,6 @@
         phase = "connected";
 
         seconds = 0;
-
         storySeconds = 0;
 
         startedAt = Date.now();
@@ -827,7 +803,6 @@
         completed = success;
 
         clearInterval(clock);
-
         clearTimeout(connectTimer);
 
         stopAudio();
@@ -899,23 +874,14 @@
         conversation.history.push({
 
             sender:"system",
-
             type:"call",
-
             text:historyText,
-
             time:callEndedTime,
-
             startedTime:callStartedTime,
-
             attemptTime:callAttemptTime,
-
             endedTime:callEndedTime,
-
             duration:storySeconds,
-
             realDuration:seconds,
-
             completed:completed
 
         });
@@ -976,9 +942,7 @@
             stopAudio();
 
             if (!page.closest("body").length) {
-
                 return;
-
             }
 
             kag.ftag.startTag("jump",{
