@@ -14,9 +14,9 @@
         "events.ks",
         "ending_data.ks",
 
-        "routes/nagi/dialogues.ks",
-        "routes/nagi/events.ks",
-        "routes/nagi/ending.ks",
+        "routes/norte/dialogues.ks",
+        "routes/norte/events.ks",
+        "routes/norte/ending.ks",
 
         "register.ks",
         "home.ks",

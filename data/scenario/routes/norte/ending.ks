@@ -1,8 +1,8 @@
-; VVOVV! nagi専用エンディング
+; VVOVV! norte専用エンディング
 
 [iscript]
 
-TYRANO.kag.stat.f.ending_data.nagi = {
+TYRANO.kag.stat.f.ending_data.norte = {
 
     rules:[
 

@@ -6,6 +6,6 @@ TYRANO.kag.stat.f.dialogues = {};
 
 [endscript]
 
-[call storage="routes/nagi/dialogues.ks"]
+[call storage="routes/norte/dialogues.ks"]
 
 [return]

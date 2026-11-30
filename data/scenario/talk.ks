@@ -1,4 +1,6 @@
-; VVOVV! 個別DM・通話・現実世界・エンディング・時間管理連携
+
+; VVOVV! 個別DM・通話・現実世界・エンディング・時間管理・プレイヤー名連携
+; デモ版終了イベント対応
 
 [clearfix]
 [cm]
@@ -217,7 +219,8 @@
 
 .wow-talk-meeting,
 .wow-talk-ending,
-.wow-talk-advance {
+.wow-talk-advance,
+.wow-talk-demo-end {
     display:block;
     width:100%;
     min-height:90px;
@@ -339,6 +342,44 @@
     var state = TYRANO.kag.stat.f;
     var gameTime = TYRANO.kag.wowTime;
 
+    // プレイヤー名の取得
+
+    function getPlayerName() {
+
+        if (
+            typeof state.player_name === "string" &&
+            state.player_name.trim() !== ""
+        ) {
+
+            return state.player_name;
+
+        }
+
+        return "ゲスト";
+
+    }
+
+    // シナリオ内のプレイヤー名を変換
+
+    function resolveText(text) {
+
+        if (text === null || typeof text === "undefined") {
+
+            return "";
+
+        }
+
+        return String(text).replace(
+            /\{player\}/g,
+            function() {
+
+                return getPlayerName();
+
+            }
+        );
+
+    }
+
     var user = state.characters.find(function(c) {
         return c.id === state.selected_user;
     });
@@ -388,7 +429,7 @@
     var timer = null;
     var incomingTimer = null;
     var noticeTimer = null;
-    var page = $(".wow-talk-page");
+    var page = $(".wow-talk-page").last();
     var lastRenderedDay = null;
 
     function isActive() {
@@ -436,15 +477,15 @@
 
     }
 
-    $(".wow-talk-name").text(user.name);
+    page.find(".wow-talk-name").text(user.name);
 
-    setAvatar($(".wow-talk-avatar"));
+    setAvatar(page.find(".wow-talk-avatar"));
 
     // スクロール
 
     function scrollBottom() {
 
-        var scroll = $(".wow-talk-scroll");
+        var scroll = page.find(".wow-talk-scroll");
 
         if (scroll.length) {
 
@@ -460,7 +501,7 @@
 
     function setStatus(text) {
 
-        $(".wow-talk-status").text(text);
+        page.find(".wow-talk-status").text(text);
 
     }
 
@@ -468,12 +509,12 @@
 
         clearTimeout(noticeTimer);
 
-        $(".wow-talk-notice").text(text).show();
+        page.find(".wow-talk-notice").text(text).show();
 
         noticeTimer = setTimeout(function() {
 
             if (isActive()) {
-                $(".wow-talk-notice").hide();
+                page.find(".wow-talk-notice").hide();
             }
 
         },2200);
@@ -538,7 +579,7 @@
             $("<span>").text(dateText)
         );
 
-        $(".wow-talk-history").append(divider);
+        page.find(".wow-talk-history").append(divider);
 
     }
 
@@ -609,7 +650,7 @@
 
         item.append(createTimeLabel(message));
 
-        $(".wow-talk-history").append(item);
+        page.find(".wow-talk-history").append(item);
 
         scrollBottom();
 
@@ -662,13 +703,14 @@
 
         }
 
-        $(".wow-talk-history").append(row);
+        page.find(".wow-talk-history").append(row);
 
         scrollBottom();
 
     }
 
     // メッセージ保存
+    // プレイヤー名を変換してから履歴に保存する
 
     function addMessage(sender,text) {
 
@@ -678,7 +720,7 @@
 
         var message = {
             sender:sender,
-            text:text,
+            text:resolveText(text),
             time:gameTime.now()
         };
 
@@ -715,11 +757,11 @@
 
         updateCallButton();
 
-        $(".wow-talk-choices")
+        page.find(".wow-talk-choices")
             .find("button")
             .prop("disabled",true);
 
-        $(".wow-talk-transition")
+        page.find(".wow-talk-transition")
             .text(text)
             .css("display","flex")
             .hide()
@@ -768,7 +810,7 @@
 
         updateCallButton();
 
-        $(".wow-talk-choices")
+        page.find(".wow-talk-choices")
             .find("button")
             .prop("disabled",true);
 
@@ -783,7 +825,7 @@
 
         }
 
-        $(".wow-talk-transition")
+        page.find(".wow-talk-transition")
             .text(transitionText)
             .css("display","flex")
             .hide()
@@ -798,7 +840,7 @@
             conversation.finished = false;
             conversation.pending = [];
 
-            $(".wow-talk-transition").fadeOut(
+            page.find(".wow-talk-transition").fadeOut(
                 400,
                 function() {
 
@@ -862,7 +904,7 @@
             !busy &&
             !transitioning;
 
-        $(".wow-talk-call").css(
+        page.find(".wow-talk-call").css(
             "color",
             enabled
                 ? "#78A9FF"
@@ -1028,7 +1070,71 @@
 
         });
 
-        $(".wow-talk-choices").append(button);
+        page.find(".wow-talk-choices").append(button);
+
+    }
+
+    // デモ版終了判定
+
+    function canFinishDemo() {
+
+        if (!conversation.finished) {
+            return false;
+        }
+
+        if (
+            conversation.pending &&
+            conversation.pending.length > 0
+        ) {
+            return false;
+        }
+
+        if (route && route.ending) {
+            return false;
+        }
+
+        return conversation.event === "demo_completed";
+
+    }
+
+    // デモ版終了画面への移行
+
+    function openDemoEnd() {
+
+        if (!isActive() ||
+            busy ||
+            transitioning ||
+            !canFinishDemo()) {
+
+            return;
+
+        }
+
+        transitionTo(
+            "demo_end.ks",
+            "",
+            1600
+        );
+
+    }
+
+    // デモ版終了ボタン
+
+    function showDemoEndButton() {
+
+        var button = $("<button>")
+            .addClass("wow-talk-demo-end")
+            .text("体験版を終了する");
+
+        button.on("click",function(e) {
+
+            e.stopPropagation();
+
+            openDemoEnd();
+
+        });
+
+        page.find(".wow-talk-choices").append(button);
 
     }
 
@@ -1048,6 +1154,12 @@
         }
 
         if (route && route.ending) {
+            return null;
+        }
+
+        // デモ版終了と正式版エンディングを分離する
+
+        if (conversation.event === "demo_completed") {
             return null;
         }
 
@@ -1128,7 +1240,7 @@
 
         });
 
-        $(".wow-talk-choices").append(button);
+        page.find(".wow-talk-choices").append(button);
 
     }
 
@@ -1138,9 +1250,9 @@
 
         busy = false;
 
-        $(".wow-talk-choices").empty();
+        page.find(".wow-talk-choices").empty();
 
-        $(".wow-talk-typing").hide();
+        page.find(".wow-talk-typing").hide();
 
         updateStoryStage();
 
@@ -1149,6 +1261,14 @@
             setStatus(
                 "この物語は終了しました"
             );
+
+        } else if (canFinishDemo()) {
+
+            setStatus(
+                "体験版のストーリーはここまでです"
+            );
+
+            showDemoEndButton();
 
         } else if (canMeet()) {
 
@@ -1194,7 +1314,7 @@
 
         busy = false;
 
-        $(".wow-talk-choices").empty();
+        page.find(".wow-talk-choices").empty();
 
         updateStoryStage();
 
@@ -1244,7 +1364,7 @@
                         ? "wow-talk-advance"
                         : "wow-talk-choice"
                 )
-                .text(choice.text);
+                .text(resolveText(choice.text));
 
             button.on("click",function(e) {
 
@@ -1270,7 +1390,7 @@
 
                 busy = true;
 
-                $(".wow-talk-choices").empty();
+                page.find(".wow-talk-choices").empty();
 
                 addMessage("player",choice.text);
 
@@ -1307,7 +1427,7 @@
 
             });
 
-            $(".wow-talk-choices").append(button);
+            page.find(".wow-talk-choices").append(button);
 
         });
 
@@ -1321,7 +1441,7 @@
 
         if (conversation.pending.length === 0) {
 
-            $(".wow-talk-typing").hide();
+            page.find(".wow-talk-typing").hide();
 
             if (conversation.finished) {
 
@@ -1347,7 +1467,7 @@
 
         setStatus("返信を待っています");
 
-        $(".wow-talk-typing").show();
+        page.find(".wow-talk-typing").show();
 
         scrollBottom();
 
@@ -1400,7 +1520,7 @@
 
     // DM一覧へ戻る
 
-    $(".wow-talk-back").on("click",function(e) {
+    page.find(".wow-talk-back").on("click",function(e) {
 
         e.stopPropagation();
 
@@ -1418,7 +1538,7 @@
 
     // 電話アイコン
 
-    $(".wow-talk-call").on("click",function(e) {
+    page.find(".wow-talk-call").on("click",function(e) {
 
         e.stopPropagation();
 
@@ -1440,6 +1560,16 @@
 
             showNotice(
                 "相手の返信を待っています"
+            );
+
+            return;
+
+        }
+
+        if (canFinishDemo()) {
+
+            showNotice(
+                "体験版のストーリーはここまでです"
             );
 
             return;

@@ -1,5 +1,6 @@
 
 ; VVOVV! 共通セーブ管理システム・オートセーブ対応
+; 旧キャラクター識別子の移行対応
 
 [iscript]
 
@@ -13,9 +14,11 @@
 
     var MANUAL_SLOTS = 3;
 
-    var lastError = "";
+    var OLD_ID = "nagi";
 
-    // オートセーブ管理
+    var NEW_ID = "norte";
+
+    var lastError = "";
 
     var skipNextHomeAutosave = false;
 
@@ -34,6 +37,558 @@
     function clone(data) {
 
         return JSON.parse(JSON.stringify(data));
+
+    }
+
+    // オブジェクトの確認
+
+    function isObject(value) {
+
+        return value !== null &&
+            typeof value === "object" &&
+            !Array.isArray(value);
+
+    }
+
+    function hasOwn(object,key) {
+
+        return Object.prototype.hasOwnProperty.call(
+            object,key
+        );
+
+    }
+
+    // 旧内部識別子の変換
+
+    function migrateUserId(value) {
+
+        return value === OLD_ID
+            ? NEW_ID
+            : value;
+
+    }
+
+    // 管理用識別子の変換
+
+    function migrateIdentifier(value) {
+
+        if (typeof value !== "string") {
+
+            return value;
+
+        }
+
+        if (value === OLD_ID) {
+
+            return NEW_ID;
+
+        }
+
+        if (value.indexOf(OLD_ID + "_") === 0) {
+
+            return NEW_ID +
+                value.slice(OLD_ID.length);
+
+        }
+
+        return value;
+
+    }
+
+    // 素材ファイル名・パスの変換
+
+    function migrateAsset(value) {
+
+        if (typeof value !== "string") {
+
+            return value;
+
+        }
+
+        return value
+            .split("/")
+            .map(function(part) {
+
+                return migrateIdentifier(part);
+
+            })
+            .join("/");
+
+    }
+
+    // 管理用オブジェクトのキーを移行
+
+    function migrateKeys(object) {
+
+        if (!isObject(object)) {
+
+            return object;
+
+        }
+
+        Object.keys(object).forEach(
+            function(oldKey) {
+
+                var newKey =
+                    migrateIdentifier(oldKey);
+
+                if (oldKey === newKey) {
+
+                    return;
+
+                }
+
+                // 新旧データの衝突時は
+                // データを破棄せずロードを中止する
+
+                if (hasOwn(object,newKey)) {
+
+                    throw new Error(
+                        "移行データが重複しています: " +
+                        oldKey + " / " + newKey
+                    );
+
+                }
+
+                object[newKey] = object[oldKey];
+
+                delete object[oldKey];
+
+            }
+        );
+
+        return object;
+
+    }
+
+    // エンディング記録の移行
+
+    function migrateEndingHistory(history) {
+
+        if (!isObject(history)) {
+
+            return {};
+
+        }
+
+        var migrated = {};
+
+        Object.keys(history).forEach(
+            function(oldUserId) {
+
+                var userId =
+                    migrateUserId(oldUserId);
+
+                if (!migrated[userId]) {
+
+                    migrated[userId] = {};
+
+                }
+
+                var records = history[oldUserId];
+
+                if (!isObject(records)) {
+
+                    return;
+
+                }
+
+                Object.keys(records).forEach(
+                    function(oldEndingId) {
+
+                        var endingId =
+                            migrateIdentifier(
+                                oldEndingId
+                            );
+
+                        if (records[oldEndingId]) {
+
+                            migrated[userId][endingId] =
+                                true;
+
+                        }
+
+                    }
+                );
+
+            }
+        );
+
+        return migrated;
+
+    }
+
+    // 投稿・通知データの移行
+
+    function migrateEntries(entries) {
+
+        if (!Array.isArray(entries)) {
+
+            return;
+
+        }
+
+        entries.forEach(function(entry) {
+
+            if (!isObject(entry)) {
+
+                return;
+
+            }
+
+            if (hasOwn(entry,"id")) {
+
+                entry.id =
+                    migrateIdentifier(entry.id);
+
+            }
+
+            if (hasOwn(entry,"user")) {
+
+                entry.user =
+                    migrateUserId(entry.user);
+
+            }
+
+        });
+
+    }
+
+    // セーブデータの移行
+
+    function migrateState(state) {
+
+        if (!isObject(state)) {
+
+            throw new Error(
+                "無効なゲームデータです"
+            );
+
+        }
+
+        // 選択中のキャラクター
+
+        if (hasOwn(state,"selected_user")) {
+
+            state.selected_user =
+                migrateUserId(
+                    state.selected_user
+                );
+
+        }
+
+        // キャラクターデータ
+
+        if (Array.isArray(state.characters)) {
+
+            var characterIds = {};
+
+            state.characters.forEach(
+                function(user) {
+
+                    if (!isObject(user)) {
+
+                        return;
+
+                    }
+
+                    user.id =
+                        migrateUserId(user.id);
+
+                    if (hasOwn(user,"username")) {
+
+                        user.username =
+                            migrateUserId(
+                                user.username
+                            );
+
+                    }
+
+                    if (user.id === NEW_ID) {
+
+                        user.username = NEW_ID;
+
+                    }
+
+                    if (hasOwn(user,"icon")) {
+
+                        user.icon =
+                            migrateAsset(user.icon);
+
+                    }
+
+                    if (
+                        hasOwn(
+                            characterIds,
+                            user.id
+                        )
+                    ) {
+
+                        throw new Error(
+                            "キャラクターIDが重複しています"
+                        );
+
+                    }
+
+                    characterIds[user.id] = true;
+
+                }
+            );
+
+        }
+
+        // SNS投稿
+
+        migrateEntries(state.posts);
+
+        // 通知
+
+        migrateEntries(state.notifications);
+
+        // いいね記録
+
+        migrateKeys(state.likes);
+
+        // DM履歴・会話進捗
+
+        if (isObject(state.conversations)) {
+
+            migrateKeys(state.conversations);
+
+            Object.keys(
+                state.conversations
+            ).forEach(function(userId) {
+
+                var conversation =
+                    state.conversations[userId];
+
+                if (!isObject(conversation)) {
+
+                    return;
+
+                }
+
+                if (hasOwn(conversation,"event")) {
+
+                    conversation.event =
+                        migrateIdentifier(
+                            conversation.event
+                        );
+
+                }
+
+                if (hasOwn(conversation,"node")) {
+
+                    conversation.node =
+                        migrateIdentifier(
+                            conversation.node
+                        );
+
+                }
+
+                if (
+                    Array.isArray(
+                        conversation.history
+                    )
+                ) {
+
+                    conversation.history.forEach(
+                        function(message) {
+
+                            if (
+                                isObject(message) &&
+                                hasOwn(message,"sender")
+                            ) {
+
+                                message.sender =
+                                    migrateUserId(
+                                        message.sender
+                                    );
+
+                            }
+
+                        }
+                    );
+
+                }
+
+            });
+
+        }
+
+        // ストーリー進行状況
+
+        if (isObject(state.story)) {
+
+            migrateKeys(
+                state.story.completedEvents
+            );
+
+            migrateKeys(state.story.routes);
+
+            if (isObject(state.story.routes)) {
+
+                Object.keys(
+                    state.story.routes
+                ).forEach(function(userId) {
+
+                    var route =
+                        state.story.routes[userId];
+
+                    if (
+                        isObject(route) &&
+                        hasOwn(route,"ending")
+                    ) {
+
+                        route.ending =
+                            migrateIdentifier(
+                                route.ending
+                            );
+
+                    }
+
+                });
+
+            }
+
+        }
+
+        // 通話進捗
+
+        if (isObject(state.call_progress)) {
+
+            migrateKeys(state.call_progress);
+
+            Object.keys(
+                state.call_progress
+            ).forEach(function(key) {
+
+                var progress =
+                    state.call_progress[key];
+
+                if (!isObject(progress)) {
+
+                    return;
+
+                }
+
+                if (
+                    hasOwn(progress,"resumeNode")
+                ) {
+
+                    progress.resumeNode =
+                        migrateIdentifier(
+                            progress.resumeNode
+                        );
+
+                }
+
+                migrateKeys(
+                    progress.answeredNodes
+                );
+
+            });
+
+        }
+
+        // 現実世界イベント進捗
+
+        if (isObject(state.realworld_progress)) {
+
+            migrateKeys(
+                state.realworld_progress
+            );
+
+            Object.keys(
+                state.realworld_progress
+            ).forEach(function(key) {
+
+                var progress =
+                    state.realworld_progress[key];
+
+                if (!isObject(progress)) {
+
+                    return;
+
+                }
+
+                if (hasOwn(progress,"node")) {
+
+                    progress.node =
+                        migrateIdentifier(
+                            progress.node
+                        );
+
+                }
+
+                if (
+                    hasOwn(progress,"background")
+                ) {
+
+                    progress.background =
+                        migrateAsset(
+                            progress.background
+                        );
+
+                }
+
+                if (
+                    hasOwn(progress,"character")
+                ) {
+
+                    progress.character =
+                        migrateAsset(
+                            progress.character
+                        );
+
+                }
+
+            });
+
+        }
+
+        // 通話・現実世界シナリオID
+
+        if (hasOwn(state,"call_id")) {
+
+            state.call_id =
+                migrateIdentifier(state.call_id);
+
+        }
+
+        if (hasOwn(state,"realworld_id")) {
+
+            state.realworld_id =
+                migrateIdentifier(
+                    state.realworld_id
+                );
+
+        }
+
+        // エンディング記録
+
+        if (isObject(state.ending_history)) {
+
+            state.ending_history =
+                migrateEndingHistory(
+                    state.ending_history
+                );
+
+        }
+
+        // シナリオ定義はロード後に再生成
+
+        delete state.dialogues;
+
+        delete state.call_dialogues;
+
+        delete state.realworld_dialogues;
+
+        delete state.story_events;
+
+        delete state.ending_data;
+
+        return state;
 
     }
 
@@ -111,13 +666,9 @@
 
         var history = readData("ending_history");
 
-        if (
-            history &&
-            typeof history === "object" &&
-            !Array.isArray(history)
-        ) {
+        if (isObject(history)) {
 
-            return history;
+            return migrateEndingHistory(history);
 
         }
 
@@ -129,7 +680,9 @@
 
     function mergeHistory(target,source) {
 
-        Object.keys(source || {}).forEach(
+        source = migrateEndingHistory(source);
+
+        Object.keys(source).forEach(
             function(userId) {
 
                 if (!target[userId]) {
@@ -144,7 +697,8 @@
 
                     if (source[userId][endingId]) {
 
-                        target[userId][endingId] = true;
+                        target[userId][endingId] =
+                            true;
 
                     }
 
@@ -247,8 +801,6 @@
 
         state.game_started_at = Date.now();
 
-        // ニューゲームでは自動保存を許可
-
         skipNextHomeAutosave = false;
 
         return true;
@@ -313,7 +865,8 @@
 
                 savedAt:Date.now(),
 
-                playerName:state.player_name || "ゲスト",
+                playerName:
+                    state.player_name || "ゲスト",
 
                 gameTime:clone(
                     state.game_time || {
@@ -373,7 +926,9 @@
             Array.isArray(data.state)
         ) {
 
-            setError("対応していないセーブデータです");
+            setError(
+                "対応していないセーブデータです"
+            );
 
             return null;
 
@@ -419,7 +974,12 @@
 
         try {
 
-            var restored = clone(data.state);
+            // 元の保存データを変更せず
+            // 複製したデータを移行する
+
+            var restored = migrateState(
+                clone(data.state)
+            );
 
             var history = getEndingHistory();
 
@@ -434,6 +994,8 @@
                 kag.stat.f.ending_history || {}
             );
 
+            // 移行成功後にゲーム変数を置き換える
+
             Object.keys(kag.stat.f).forEach(
                 function(key) {
 
@@ -445,7 +1007,8 @@
             Object.keys(restored).forEach(
                 function(key) {
 
-                    kag.stat.f[key] = restored[key];
+                    kag.stat.f[key] =
+                        restored[key];
 
                 }
             );
@@ -512,7 +1075,9 @@
 
         if (allowedReasons.indexOf(reason) === -1) {
 
-            setError("無効なオートセーブ理由です");
+            setError(
+                "無効なオートセーブ理由です"
+            );
 
             return {
 

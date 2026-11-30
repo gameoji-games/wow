@@ -1,4 +1,6 @@
-; VVOVV! nagi専用ストーリーイベント
+
+; VVOVV! ノルテ専用ストーリーイベント
+; 内部識別子：norte
 
 [iscript]
 
@@ -8,9 +10,9 @@ var events = TYRANO.kag.stat.f.story_events;
 
 events.push({
 
-    id:"nagi_after_first_call",
+    id:"norte_after_first_call",
 
-    user:"nagi",
+    user:"norte",
 
     conditions:{
         event:"call_completed",
@@ -22,18 +24,17 @@ events.push({
         stage:3,
 
         notification:{
-            body:"nagiからメッセージが届きました",
+            body:"ノルテからメッセージが届きました",
             time:"たった今"
         },
 
         messages:[
-            "さっきはありがと",
-            "思ってたより話しやすかった",
-            "また暇なとき話そうな"
+            "お疲れ様です",
+            "思ったより長く話してましたね"
         ],
 
         post:{
-            body:"久しぶりに人と話した。たまにはいいな。",
+            body:"気づいたら1時間以上経ってた",
             time:"たった今"
         },
 
@@ -47,9 +48,9 @@ events.push({
 
 events.push({
 
-    id:"nagi_after_meeting_high",
+    id:"norte_after_meeting_high",
 
-    user:"nagi",
+    user:"norte",
 
     conditions:{
         event:"meeting_completed",
@@ -62,19 +63,19 @@ events.push({
         stage:6,
 
         notification:{
-            body:"nagiからメッセージが届きました",
+            body:"ノルテからメッセージが届きました",
             time:"たった今"
         },
 
         messages:[
-            "今日はありがとな",
-            "もう家着いた？",
-            "なんか帰るの早かった気がする",
-            "もう少し一緒にいたかったかも"
+            "今日はお疲れ様です",
+            "もう家着きました？",
+            "ワッフル美味しかったですね",
+            "またあの店行ってもいいですね"
         ],
 
         post:{
-            body:"今日は珍しく楽しかった。",
+            body:"外出るまでが面倒なだけで出たら案外悪くない",
             time:"たった今"
         },
 
@@ -88,9 +89,9 @@ events.push({
 
 events.push({
 
-    id:"nagi_after_meeting_normal",
+    id:"norte_after_meeting_normal",
 
-    user:"nagi",
+    user:"norte",
 
     conditions:{
         event:"meeting_completed",
@@ -103,14 +104,13 @@ events.push({
         stage:6,
 
         notification:{
-            body:"nagiからメッセージが届きました",
+            body:"ノルテからメッセージが届きました",
             time:"たった今"
         },
 
         messages:[
-            "今日はお疲れ",
-            "普通に楽しかった",
-            "また時間合ったら遊ぼう"
+            "今日はお疲れ様です",
+            "ワッフル美味しかったですね"
         ],
 
         nextDialogue:"after_meeting_normal"
@@ -123,9 +123,9 @@ events.push({
 
 events.push({
 
-    id:"nagi_after_meeting_low",
+    id:"norte_after_meeting_low",
 
-    user:"nagi",
+    user:"norte",
 
     conditions:{
         event:"meeting_completed",
@@ -137,13 +137,12 @@ events.push({
         stage:6,
 
         notification:{
-            body:"nagiからメッセージが届きました",
+            body:"ノルテからメッセージが届きました",
             time:"たった今"
         },
 
         messages:[
-            "今日はお疲れさま",
-            "気をつけて帰ってな"
+            "今日はお疲れ様です"
         ],
 
         nextDialogue:"after_meeting_low"

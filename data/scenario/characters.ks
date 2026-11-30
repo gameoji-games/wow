@@ -1,5 +1,7 @@
 
 ; VVOVV! 共通人物データ
+; ノルテ・プロフィール・SNS投稿・アイコン設定
+; 内部IDと表示用ユーザーIDの分離
 
 [iscript]
 
@@ -11,6 +13,7 @@ if (!state.characters) {
 
         {
             id:"sora",
+            username:"sora",
             name:"そら",
             icon:"",
             color:"#53627D",
@@ -24,11 +27,12 @@ if (!state.characters) {
         },
 
         {
-            id:"nagi",
-            name:"nagi",
-            icon:"",
+            id:"norte",
+            username:"norte",
+            name:"ノルテ",
+            icon:"./data/fgimage/norte_icon.png",
             color:"#685875",
-            bio:"夜型。基本暇してます。",
+            bio:"",
             following:12,
             followers:15,
             followed:false,
@@ -39,6 +43,7 @@ if (!state.characters) {
 
         {
             id:"shiro",
+            username:"shiro",
             name:"しろ",
             icon:"",
             color:"#496E69",
@@ -53,6 +58,7 @@ if (!state.characters) {
 
         {
             id:"yuu",
+            username:"yuu",
             name:"ゆう",
             icon:"",
             color:"#7C6758",
@@ -67,6 +73,7 @@ if (!state.characters) {
 
         {
             id:"mizu",
+            username:"mizu",
             name:"みず",
             icon:"",
             color:"#665D83",
@@ -81,6 +88,7 @@ if (!state.characters) {
 
         {
             id:"kuro",
+            username:"kuro",
             name:"くろ",
             icon:"",
             color:"#526E70",
@@ -103,7 +111,38 @@ state.characters.forEach(function(user) {
 
     if (typeof user.romance !== "boolean") {
 
-        user.romance = user.id === "nagi";
+        user.romance = user.id === "norte";
+
+    }
+
+});
+
+// 既存セーブへの表示用ユーザーID設定
+
+state.characters.forEach(function(user) {
+
+    if (
+        typeof user.username !== "string" ||
+        user.username.trim() === ""
+    ) {
+
+        user.username = user.id;
+
+    }
+
+});
+
+// 既存セーブへの人物設定反映
+// 内部ID・好感度・フォロー状態・進行度は維持する
+
+state.characters.forEach(function(user) {
+
+    if (user.id === "norte") {
+
+        user.name = "ノルテ";
+        user.username = "norte";
+        user.bio = "";
+        user.icon = "./data/fgimage/norte_icon.png";
 
     }
 
@@ -124,8 +163,8 @@ if (!state.posts) {
 
         {
             id:"post02",
-            user:"nagi",
-            body:"生活リズム終わってる",
+            user:"norte",
+            body:"この曲のイントロだけで一生満足できる",
             time:"15秒前"
         },
 
@@ -134,6 +173,13 @@ if (!state.posts) {
             user:"shiro",
             body:"今日寒すぎる",
             time:"1分前"
+        },
+
+        {
+            id:"post07",
+            user:"norte",
+            body:"話したいと話しかけたいは別",
+            time:"2分前"
         },
 
         {
@@ -151,10 +197,31 @@ if (!state.posts) {
         },
 
         {
+            id:"post08",
+            user:"norte",
+            body:"何もしてないのに一日が終わるのおかしいだろ！！！",
+            time:"6分前"
+        },
+
+        {
             id:"post06",
             user:"kuro",
             body:"なんか面白いゲームないかな",
             time:"8分前"
+        },
+
+        {
+            id:"post09",
+            user:"norte",
+            body:"語感だけで好きになる言葉がある",
+            time:"12分前"
+        },
+
+        {
+            id:"post10",
+            user:"norte",
+            body:"同じ曲を聴きすぎて次の曲が流れると違和感がある",
+            time:"25分前"
         }
 
     ];

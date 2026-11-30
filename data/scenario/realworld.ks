@@ -1,4 +1,8 @@
+
 ; VVOVV! 現実世界イベントシステム・可変レイアウト・オートセーブ対応
+; キャラクター表示名・プレイヤー名変換対応
+; 仮人物シルエット廃止・背景のみの表示対応
+; 画像差分更新・DOM参照キャッシュによる描画軽量化
 
 [clearfix]
 [cm]
@@ -65,19 +69,6 @@
     margin-top:8px;
     font-size:20px;
     color:#B5C2D5;
-}
-
-.wow-real-placeholder {
-    position:absolute;
-    top:calc(220px + var(--wow-extra-height,0px) / 2);
-    left:160px;
-    width:400px;
-    height:480px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:rgba(255,255,255,0.35);
-    pointer-events:none;
 }
 
 .wow-real-panel {
@@ -183,18 +174,6 @@
 
     </div>
 
-    <div class="wow-real-placeholder">
-
-        <svg width="320" height="420" viewBox="0 0 200 260" fill="none" stroke="currentColor" stroke-width="3">
-
-            <circle cx="100" cy="65" r="43"/>
-
-            <path d="M25 250V210C25 110 175 110 175 210V250"/>
-
-        </svg>
-
-    </div>
-
     <div class="wow-real-panel">
 
         <div class="wow-real-speaker"></div>
@@ -278,7 +257,60 @@
     var progress =
         state.realworld_progress[progressKey];
 
-    var page = $(".wow-real-page");
+    // 現在の画面だけを操作する
+
+    var page = $(".wow-real-page").last();
+
+    // DOM参照を保持する
+
+    var ui = {
+
+        background:
+            page.find(".wow-real-background"),
+
+        character:
+            page.find(".wow-real-character"),
+
+        location:
+            page.find(".wow-real-location-name"),
+
+        datetime:
+            page.find(".wow-real-datetime"),
+
+        panel:
+            page.find(".wow-real-panel"),
+
+        speaker:
+            page.find(".wow-real-speaker"),
+
+        text:
+            page.find(".wow-real-text"),
+
+        choices:
+            page.find(".wow-real-choices"),
+
+        next:
+            page.find(".wow-real-next"),
+
+        transition:
+            page.find(".wow-real-transition")
+
+    };
+
+    // 現在表示している内容を保持する
+    // セーブデータには保存しない
+
+    var rendered = {
+
+        background:undefined,
+
+        character:undefined,
+
+        location:undefined,
+
+        datetime:undefined
+
+    };
 
     var active = true;
     var locked = false;
@@ -289,6 +321,81 @@
 
         return active &&
             page.closest("body").length > 0;
+
+    }
+
+    // プレイヤー名の取得
+
+    function getPlayerName() {
+
+        if (
+            typeof state.player_name === "string" &&
+            state.player_name.trim() !== ""
+        ) {
+
+            return state.player_name;
+
+        }
+
+        return "ゲスト";
+
+    }
+
+    // テキスト内のプレイヤー名を変換
+
+    function resolveText(text) {
+
+        if (
+            text === null ||
+            typeof text === "undefined"
+        ) {
+
+            return "";
+
+        }
+
+        return String(text).replace(
+            /\{player\}/g,
+            function() {
+
+                return getPlayerName();
+
+            }
+        );
+
+    }
+
+    // 内部識別子から話者の表示名を取得
+
+    function resolveSpeaker(speaker) {
+
+        if (!speaker) {
+
+            return "";
+
+        }
+
+        if (speaker === "player") {
+
+            return getPlayerName();
+
+        }
+
+        var character = state.characters.find(
+            function(c) {
+
+                return c.id === speaker;
+
+            }
+        );
+
+        if (character && character.name) {
+
+            return character.name;
+
+        }
+
+        return resolveText(speaker);
 
     }
 
@@ -338,16 +445,22 @@
     }
 
     // 日時表示
+    // 変化した場合のみ更新
 
     function renderDateTime() {
 
-        $(".wow-real-datetime").text(
-
+        var datetime =
             gameTime.formatDateTime(
                 gameTime.now()
-            )
+            );
 
-        );
+        if (rendered.datetime !== datetime) {
+
+            ui.datetime.text(datetime);
+
+            rendered.datetime = datetime;
+
+        }
 
     }
 
@@ -450,51 +563,85 @@
     }
 
     // 背景・立ち絵・場所・日時
+    // 変更された項目だけを更新する
 
     function renderVisuals() {
 
-        $(".wow-real-location-name").text(
-            progress.location
-        );
+        var location =
+            progress.location || "";
 
-        renderDateTime();
+        var background =
+            progress.background || null;
 
-        if (progress.background) {
+        var character =
+            progress.character || null;
 
-            $(".wow-real-background").css(
-                "background-image",
-                "url('./data/bgimage/" +
-                progress.background + "')"
-            );
+        // 場所の差分更新
 
-        } else {
+        if (rendered.location !== location) {
 
-            $(".wow-real-background").css(
-                "background-image",
-                "linear-gradient(180deg,#536681,#141C29)"
-            );
+            ui.location.text(location);
+
+            rendered.location = location;
 
         }
 
-        if (progress.character) {
+        renderDateTime();
 
-            $(".wow-real-character").css(
-                "background-image",
-                "url('./data/fgimage/" +
-                progress.character + "')"
-            );
+        // 背景画像の差分更新
 
-            $(".wow-real-placeholder").hide();
+        if (rendered.background !== background) {
 
-        } else {
+            if (background) {
 
-            $(".wow-real-character").css(
-                "background-image","none"
-            );
+                ui.background.css(
+                    "background-image",
+                    "url('./data/bgimage/" +
+                    background + "')"
+                );
 
-            $(".wow-real-placeholder").css(
-                "display","flex"
-            );
+            } else {
+
+                ui.background.css(
+                    "background-image",
+                    "linear-gradient(180deg,#536681,#141C29)"
+                );
+
+            }
+
+            rendered.background = background;
+
+        }
+
+        // 立ち絵の差分更新
+
+        if (rendered.character !== character) {
+
+            if (character) {
+
+                ui.character.css(
+                    "background-image",
+                    "url('./data/fgimage/" +
+                    character + "')"
+                );
+
+                // 非表示状態からの復帰時のみ表示
+
+                if (!rendered.character) {
+
+                    ui.character.show();
+
+                }
+
+            } else {
+
+                ui.character
+                    .css("background-image","none")
+                    .hide();
+
+            }
+
+            rendered.character = character;
 
         }
 
@@ -559,7 +706,6 @@
         stopAudio();
 
         // デート完了後にオートセーブ
-        // 時刻・好感度・進行状況の確定後に保存
 
         saveCompletedMeeting();
 
@@ -589,11 +735,9 @@
 
         renderDateTime();
 
-        $(".wow-real-next").prop(
-            "disabled",true
-        );
+        ui.next.prop("disabled",true);
 
-        $(".wow-real-choices")
+        ui.choices
             .find("button")
             .prop("disabled",true);
 
@@ -610,7 +754,7 @@
 
         }
 
-        $(".wow-real-transition")
+        ui.transition
             .text(returnDateTime)
             .css("display","flex")
             .hide()
@@ -636,13 +780,13 @@
 
         if (!node) {
 
-            $(".wow-real-text").text(
+            ui.text.text(
                 "シナリオデータが見つかりません。"
             );
 
-            $(".wow-real-choices").empty();
+            ui.choices.empty();
 
-            $(".wow-real-next")
+            ui.next
                 .text("SNSへ戻る")
                 .show()
                 .off("click")
@@ -660,7 +804,7 @@
 
                 });
 
-            page.find(".wow-real-panel").scrollTop(0);
+            ui.panel.scrollTop(0);
 
             return;
 
@@ -698,25 +842,33 @@
 
         }
 
+        // 変更された画像のみ更新
+
         renderVisuals();
 
-        var speaker = node.speaker || "";
+        // 内部識別子を表示名へ変換
 
-        $(".wow-real-speaker")
+        var speaker = resolveSpeaker(
+            node.speaker
+        );
+
+        ui.speaker
             .text(speaker)
             .toggle(speaker !== "");
 
-        $(".wow-real-text").text(
-            node.text || ""
+        // プレイヤー名を変換して表示
+
+        ui.text.text(
+            resolveText(node.text)
         );
 
-        $(".wow-real-choices").empty();
+        ui.choices.empty();
 
-        $(".wow-real-next").hide();
+        ui.next.hide();
 
         // 新しい会話の先頭へ戻す
 
-        page.find(".wow-real-panel").scrollTop(0);
+        ui.panel.scrollTop(0);
 
         playVoice(node.voice);
 
@@ -724,11 +876,14 @@
 
         if (node.choices && node.choices.length) {
 
+            var fragment =
+                document.createDocumentFragment();
+
             node.choices.forEach(function(choice) {
 
                 var button = $("<button>")
                     .addClass("wow-real-choice")
-                    .text(choice.text);
+                    .text(resolveText(choice.text));
 
                 button.on("click",function(e) {
 
@@ -750,9 +905,13 @@
 
                 });
 
-                $(".wow-real-choices").append(button);
+                fragment.appendChild(button[0]);
 
             });
+
+            // 選択肢をまとめて追加する
+
+            ui.choices.append(fragment);
 
             return;
 
@@ -760,7 +919,7 @@
 
         // 次へ・終了ボタン
 
-        $(".wow-real-next")
+        ui.next
             .text(
                 node.end
                     ? "SNSへ戻る"

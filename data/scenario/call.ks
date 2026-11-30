@@ -1,4 +1,6 @@
+
 ; VVOVV! 通話システム・可変レイアウト・オートセーブ対応
+; 通話中断・再開・累計時間・中断DM対応
 
 [clearfix]
 [cm]
@@ -123,7 +125,7 @@
     top:575px;
     left:30px;
     width:660px;
-    height:calc(220px + var(--wow-extra-height,0px) / 2);
+    height:calc(180px + var(--wow-extra-height,0px) / 2);
     padding:25px;
     box-sizing:border-box;
     border-radius:24px;
@@ -140,7 +142,7 @@
 
 .wow-call-text {
     margin-top:12px;
-    height:calc(126px + var(--wow-extra-height,0px) / 2);
+    height:calc(86px + var(--wow-extra-height,0px) / 2);
     font-size:28px;
     line-height:1.5;
     white-space:pre-wrap;
@@ -153,21 +155,25 @@
 
 .wow-call-choices {
     position:absolute;
-    top:calc(815px + var(--wow-extra-height,0px) / 2);
+    top:calc(775px + var(--wow-extra-height,0px) / 2);
     left:30px;
     width:660px;
     height:calc(250px + var(--wow-extra-height,0px) / 2);
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
     overflow-y:auto;
     overflow-x:hidden;
     touch-action:pan-y;
     overscroll-behavior:contain;
+    text-align:center;
 }
 
 .wow-call-choice {
     display:block;
     width:100%;
     min-height:70px;
-    margin-bottom:12px;
+    margin:0 auto 12px;
     padding:12px 20px;
     box-sizing:border-box;
     border:2px solid #526681;
@@ -177,6 +183,7 @@
     font-family:sans-serif;
     font-size:25px;
     line-height:1.4;
+    text-align:center;
     white-space:normal;
     overflow-wrap:anywhere;
     cursor:pointer;
@@ -193,8 +200,12 @@
 .wow-call-controls {
     position:absolute;
     left:0;
-    bottom:35px;
+    right:0;
+    bottom:75px;
     width:720px;
+    margin:0 auto;
+    padding:0;
+    box-sizing:border-box;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -205,21 +216,29 @@
     display:flex;
     flex-direction:column;
     align-items:center;
+    justify-content:center;
+    flex-shrink:0;
     gap:12px;
+    margin:0;
+    padding:0;
     font-size:24px;
     line-height:30px;
+    text-align:center;
     color:#EEEEEE;
 }
 
 .wow-call-button {
     width:105px;
     height:105px;
+    margin:0;
     padding:0;
+    box-sizing:border-box;
     border:none;
     border-radius:50%;
     display:flex;
     align-items:center;
     justify-content:center;
+    flex-shrink:0;
     color:#FFFFFF;
     cursor:pointer;
 }
@@ -237,9 +256,7 @@
 <div class="wow-call-page" data-wow-responsive="call">
 
     <div class="wow-call-title">
-
         VVOVV! 音声通話
-
     </div>
 
     <div class="wow-call-identity">
@@ -249,9 +266,7 @@
         <div class="wow-call-name"></div>
 
         <div class="wow-call-status">
-
             接続中…
-
         </div>
 
     </div>
@@ -271,9 +286,7 @@
     </div>
 
     <button class="wow-call-audio">
-
         音声 ON
-
     </button>
 
     <div class="wow-call-dialogue">
@@ -301,9 +314,7 @@
             </button>
 
             <span class="wow-call-hangup-label">
-
                 通話終了
-
             </span>
 
         </div>
@@ -314,7 +325,7 @@
 
                 <svg width="55" height="55" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.69A2 2 0 0 1 22 16.92z"/>
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.26a2 2 0 0 1 2.11-.45 19.79 19.79 0 0 0 2.81.69A2 2 0 0 1 22 16.92z"/>
 
                 </svg>
 
@@ -342,16 +353,18 @@
         return c.id === state.selected_user;
     });
 
-    var conversation = user
+    var conversation = user && state.conversations
         ? state.conversations[user.id]
         : null;
+
+    var callId = state.call_id || "first_call";
 
     var userCalls = user
         ? state.call_dialogues[user.id]
         : null;
 
     var scenario = userCalls
-        ? userCalls[state.call_id || "first_call"]
+        ? userCalls[callId]
         : null;
 
     if (!user || !user.romance ||
@@ -369,6 +382,71 @@
         state.voice_enabled = true;
     }
 
+    if (!Array.isArray(conversation.pending)) {
+        conversation.pending = [];
+    }
+
+    // 通話進行データ
+    // キャラクター・通話シナリオごとに保存
+
+    if (!state.call_progress) {
+        state.call_progress = {};
+    }
+
+    var progressKey = user.id + "_" + callId;
+
+    if (!state.call_progress[progressKey]) {
+
+        state.call_progress[progressKey] = {
+            resumeNode:null,
+            interruptions:0,
+            totalStorySeconds:0,
+            totalRealSeconds:0,
+            advancedMinutes:0,
+            answeredNodes:{}
+        };
+
+    }
+
+    var progress = state.call_progress[progressKey];
+
+    // 保存データの補完
+
+    function safeNumber(value) {
+
+        return typeof value === "number" &&
+            isFinite(value) &&
+            value >= 0
+                ? Math.floor(value)
+                : 0;
+
+    }
+
+    progress.interruptions =
+        safeNumber(progress.interruptions);
+
+    progress.totalStorySeconds =
+        safeNumber(progress.totalStorySeconds);
+
+    progress.totalRealSeconds =
+        safeNumber(progress.totalRealSeconds);
+
+    progress.advancedMinutes =
+        safeNumber(progress.advancedMinutes);
+
+    if (!progress.answeredNodes) {
+        progress.answeredNodes = {};
+    }
+
+    if (
+        progress.resumeNode &&
+        !scenario.nodes[progress.resumeNode]
+    ) {
+
+        progress.resumeNode = null;
+
+    }
+
     var page = $(".wow-call-page");
 
     var active = true;
@@ -377,11 +455,9 @@
         ? "outgoing"
         : "incoming";
 
-    // 実際の通話時間
+    // 今回の接続時間
 
     var seconds = 0;
-
-    // シナリオ上の通話時間
 
     var storySeconds = 0;
 
@@ -398,6 +474,40 @@
 
     var completed = false;
     var choiceLocked = false;
+    var resuming = false;
+
+    function isActive() {
+
+        return active &&
+            page.closest("body").length > 0;
+
+    }
+
+    // プレイヤー名
+
+    function resolveText(text) {
+
+        if (text === null ||
+            typeof text === "undefined") {
+
+            return "";
+
+        }
+
+        var name =
+            typeof state.player_name === "string" &&
+            state.player_name.trim() !== ""
+                ? state.player_name
+                : "ゲスト";
+
+        return String(text).replace(
+            /\{player\}/g,
+            function() {
+                return name;
+            }
+        );
+
+    }
 
     // アイコン
 
@@ -475,7 +585,7 @@
 
                 result.catch(function() {
 
-                    // 再生できなくてもゲームは続行
+                    // 再生できなくても続行
 
                 });
 
@@ -505,6 +615,8 @@
 
         e.stopPropagation();
 
+        if (!isActive()) return;
+
         state.voice_enabled =
             !state.voice_enabled;
 
@@ -514,9 +626,13 @@
 
             stopAudio();
 
-        } else if (currentNode) {
+        } else if (currentNode && !resuming) {
 
-            playAudio(currentNode.voice,false,false);
+            playAudio(
+                currentNode.voice,
+                false,
+                false
+            );
 
         }
 
@@ -555,7 +671,7 @@
 
     }
 
-    // シナリオ上の通話時間を取得
+    // シナリオ上の通話時間
 
     function getStoryDuration(success) {
 
@@ -570,8 +686,15 @@
             scenario.duration > 0
         ) {
 
-            return Math.floor(
-                scenario.duration
+            // 中断前に経過した時間を差し引く
+
+            return Math.max(
+
+                seconds,
+
+                Math.floor(scenario.duration) -
+                    progress.totalStorySeconds
+
             );
 
         }
@@ -639,8 +762,7 @@
 
     function updateClock() {
 
-        if (!active ||
-            !page.closest("body").length) {
+        if (!isActive()) {
 
             clearInterval(clock);
 
@@ -663,17 +785,87 @@
 
     }
 
+    // 通話中断時の反応
+
+    function getInterruptionReaction(count) {
+
+        if (user.id === "norte") {
+
+            if (count === 1) {
+
+                return {
+                    message:"あれ、切れましたけど",
+                    affection:0
+                };
+
+            }
+
+            if (count === 2) {
+
+                return {
+                    message:"また切れましたけど",
+                    affection:0
+                };
+
+            }
+
+            if (count === 3) {
+
+                return {
+                    message:"何してるんですか？",
+                    affection:-2
+                };
+
+            }
+
+            return {
+                message:"何回切るんですか。",
+                affection:-3
+            };
+
+        }
+
+        // 他キャラクター用の共通処理
+
+        return {
+            message:"通話が切れましたね",
+            affection:0
+        };
+
+    }
+
+    // 中断時のDM
+
+    function queueInterruptionMessage() {
+
+        var reaction = getInterruptionReaction(
+            progress.interruptions
+        );
+
+        conversation.pending.push(
+            reaction.message
+        );
+
+        user.affection =
+            (user.affection || 0) +
+            reaction.affection;
+
+    }
+
     // 通話シナリオ
 
     function showNode(nodeId) {
 
-        if (!active) return;
+        if (!isActive()) return;
 
-        currentNodeId = nodeId;
+        var node = scenario.nodes[nodeId];
 
-        currentNode = scenario.nodes[nodeId];
+        if (!node) {
 
-        if (!currentNode) {
+            console.warn(
+                "VVOVV! Call: 会話ノードがありません",
+                nodeId
+            );
 
             finishCall(false);
 
@@ -681,10 +873,18 @@
 
         }
 
+        currentNodeId = nodeId;
+        currentNode = node;
+
+        // 現在の会話位置を記録
+
+        progress.resumeNode = nodeId;
+
+        resuming = false;
         choiceLocked = false;
 
         page.find(".wow-call-text").text(
-            currentNode.text
+            resolveText(currentNode.text)
         ).scrollTop(0);
 
         page.find(".wow-call-choices")
@@ -719,25 +919,56 @@
 
         }
 
-        currentNode.choices.forEach(function(choice) {
+        var choices = currentNode.choices || [];
+
+        choices.forEach(function(choice) {
+
+            var sourceNodeId = nodeId;
 
             var button = $("<button>")
                 .addClass("wow-call-choice")
-                .text(choice.text);
+                .text(resolveText(choice.text));
 
             button.on("click",function(e) {
 
                 e.stopPropagation();
 
-                if (!active || choiceLocked) {
+                if (!isActive() ||
+                    choiceLocked ||
+                    resuming ||
+                    currentNodeId !== sourceNodeId) {
+
                     return;
+
+                }
+
+                if (!scenario.nodes[choice.next]) {
+
+                    console.warn(
+                        "VVOVV! Call: 次の会話がありません",
+                        choice.next
+                    );
+
+                    return;
+
                 }
 
                 choiceLocked = true;
 
-                user.affection =
-                    (user.affection || 0) +
-                    (choice.affection || 0);
+                // 同じ会話ノードでの
+                // 好感度の重複加算を防止
+
+                if (!progress.answeredNodes[sourceNodeId]) {
+
+                    user.affection =
+                        (user.affection || 0) +
+                        (choice.affection || 0);
+
+                    progress.answeredNodes[sourceNodeId] = true;
+
+                }
+
+                progress.resumeNode = choice.next;
 
                 showNode(choice.next);
 
@@ -749,12 +980,94 @@
 
     }
 
+    // 再接続時の会話
+
+    function showResumeIntro() {
+
+        var resumeNodeId =
+            progress.resumeNode || scenario.start;
+
+        if (!scenario.nodes[resumeNodeId]) {
+
+            resumeNodeId = scenario.start;
+
+        }
+
+        resuming = true;
+
+        currentNodeId = resumeNodeId;
+        currentNode = null;
+
+        choiceLocked = false;
+
+        var text = "聞こえますか？";
+
+        if (user.id === "norte") {
+
+            if (progress.interruptions === 1) {
+
+                text =
+                    "あ、今度は聞こえます？\n何の話してましたっけ。";
+
+            } else if (progress.interruptions === 2) {
+
+                text =
+                    "今度は大丈夫なんですか？";
+
+            } else {
+
+                text =
+                    "今度は切らないでくださいよ。";
+
+            }
+
+        }
+
+        page.find(".wow-call-text")
+            .text(text)
+            .scrollTop(0);
+
+        page.find(".wow-call-choices")
+            .empty()
+            .scrollTop(0);
+
+        var button = $("<button>")
+            .addClass("wow-call-choice")
+            .text("うん、聞こえてるよ");
+
+        button.on("click",function(e) {
+
+            e.stopPropagation();
+
+            if (!isActive() ||
+                choiceLocked ||
+                !resuming) {
+
+                return;
+
+            }
+
+            choiceLocked = true;
+
+            // 再接続の挨拶では好感度を変動させない
+
+            showNode(resumeNodeId);
+
+        });
+
+        page.find(".wow-call-choices").append(button);
+
+    }
+
     // 通話開始
 
     function startCall() {
 
-        if (!active || phase === "connected") {
+        if (!isActive() ||
+            phase === "connected") {
+
             return;
+
         }
 
         clearTimeout(connectTimer);
@@ -788,7 +1101,21 @@
 
         clock = setInterval(updateClock,1000);
 
-        showNode(scenario.start);
+        // 中断済みなら再接続専用会話へ
+
+        if (
+            progress.interruptions > 0 &&
+            progress.resumeNode &&
+            scenario.nodes[progress.resumeNode]
+        ) {
+
+            showResumeIntro();
+
+        } else {
+
+            showNode(scenario.start);
+
+        }
 
     }
 
@@ -800,7 +1127,9 @@
 
         active = false;
 
-        completed = success;
+        completed =
+            success === true &&
+            phase === "connected";
 
         clearInterval(clock);
         clearTimeout(connectTimer);
@@ -820,7 +1149,7 @@
 
         }
 
-        // シナリオ上の通話時間を確定
+        // 今回のシナリオ上の通話時間
 
         storySeconds = getStoryDuration(
             completed
@@ -847,23 +1176,46 @@
 
         }
 
-        // ゲーム内時間の経過
+        // 累計通話時間
 
         var elapsedMinutes = 0;
 
         if (phase === "connected") {
 
-            elapsedMinutes = Math.ceil(
-                storySeconds / 60
+            progress.totalStorySeconds +=
+                storySeconds;
+
+            progress.totalRealSeconds +=
+                seconds;
+
+            // 累計時間から既に進めた分を引く
+            // 中断ごとの分単位の切り上げ重複を防ぐ
+
+            var targetMinutes = Math.ceil(
+                progress.totalStorySeconds / 60
+            );
+
+            elapsedMinutes = Math.max(
+
+                0,
+
+                targetMinutes -
+                    progress.advancedMinutes
+
             );
 
         }
+
+        // ゲーム内時間の経過
 
         if (elapsedMinutes > 0) {
 
             gameTime.advance(
                 elapsedMinutes
             );
+
+            progress.advancedMinutes +=
+                elapsedMinutes;
 
         }
 
@@ -882,7 +1234,10 @@
             endedTime:callEndedTime,
             duration:storySeconds,
             realDuration:seconds,
-            completed:completed
+            completed:completed,
+            interrupted:
+                phase === "connected" &&
+                !completed
 
         });
 
@@ -897,13 +1252,38 @@
             user.progress =
                 (user.progress || 0) + 1;
 
+            // 正常終了したので再開データを消去
+
+            delete state.call_progress[progressKey];
+
         } else if (phase === "connected") {
 
             conversation.event = "call_interrupted";
 
+            progress.interruptions += 1;
+
+            if (
+                currentNodeId &&
+                scenario.nodes[currentNodeId]
+            ) {
+
+                progress.resumeNode = currentNodeId;
+
+            }
+
+            // 中断後のDMを受信待ちに追加
+
+            queueInterruptionMessage();
+
         } else {
 
-            conversation.event = "call_missed";
+            // 接続前のキャンセルは
+            // 中断回数に含めない
+
+            conversation.event =
+                progress.interruptions > 0
+                    ? "call_interrupted"
+                    : "call_missed";
 
         }
 
@@ -968,9 +1348,12 @@
         e.stopPropagation();
 
         finishCall(
+
             phase === "connected" &&
+            !resuming &&
             currentNode &&
             currentNode.end === true
+
         );
 
     });
@@ -1009,8 +1392,7 @@
 
         connectTimer = setTimeout(function() {
 
-            if (active &&
-                page.closest("body").length) {
+            if (isActive()) {
 
                 startCall();
 

@@ -6,6 +6,6 @@ TYRANO.kag.stat.f.story_events = [];
 
 [endscript]
 
-[call storage="routes/nagi/events.ks"]
+[call storage="routes/norte/events.ks"]
 
 [return]

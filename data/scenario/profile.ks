@@ -1,4 +1,6 @@
+
 ; VVOVV! ユーザープロフィール
+; プロフィールアイコン拡大表示対応
 
 [clearfix]
 [cm]
@@ -84,6 +86,10 @@
     flex-shrink:0;
 }
 
+.wow-user-icon.wow-icon-expandable {
+    cursor:pointer;
+}
+
 .wow-profile-action {
     flex:1;
     height:70px;
@@ -138,6 +144,55 @@
 .wow-profile-like {
     font-size:35px;
     cursor:pointer;
+}
+
+/* アイコン拡大表示 */
+
+.wow-profile-image-viewer {
+    display:none;
+    position:absolute;
+    inset:0;
+    z-index:200;
+    background:rgba(0,0,0,0.94);
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    pointer-events:auto;
+    touch-action:none;
+}
+
+.wow-profile-expanded-image {
+    display:block;
+    width:auto;
+    height:auto;
+    max-width:660px;
+    max-height:calc(100% - 200px);
+    object-fit:contain;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-user-drag:none;
+}
+
+.wow-profile-image-close {
+    position:absolute;
+    top:35px;
+    right:30px;
+    width:70px;
+    height:70px;
+    padding:0;
+    border:none;
+    border-radius:50%;
+    background:rgba(255,255,255,0.12);
+    color:#EEEEEE;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    z-index:201;
+}
+
+.wow-profile-image-close:active {
+    background:rgba(255,255,255,0.25);
 }
 
 </style>
@@ -274,6 +329,22 @@
 
     </div>
 
+    <div class="wow-profile-image-viewer" role="dialog" aria-modal="true" aria-label="プロフィール画像" aria-hidden="true">
+
+        <button class="wow-profile-image-close" aria-label="画像を閉じる">
+
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+
+                <path d="M6 6L18 18M18 6L6 18"/>
+
+            </svg>
+
+        </button>
+
+        <img class="wow-profile-expanded-image" alt="プロフィール画像" draggable="false">
+
+    </div>
+
 </div>
 
 [endhtml]
@@ -283,6 +354,8 @@
 (function() {
 
     var state = TYRANO.kag.stat.f;
+
+    var page = $(".wow-profile-page").last();
 
     if (!state.likes) {
         state.likes = {};
@@ -348,21 +421,21 @@
 
     }
 
-    $(".wow-user-name").text(user.name);
+    page.find(".wow-user-name").text(user.name);
 
-    $(".wow-user-id").text(
+    page.find(".wow-user-id").text(
         String.fromCharCode(64) + user.id
     );
 
-    $(".wow-user-bio").text(user.bio);
+    page.find(".wow-user-bio").text(user.bio);
 
-    $(".wow-about-text").text(user.bio);
+    page.find(".wow-about-text").text(user.bio);
 
-    $(".wow-following-count").text(user.following);
+    page.find(".wow-following-count").text(user.following);
 
-    setAvatar($(".wow-user-icon"));
+    setAvatar(page.find(".wow-user-icon"));
 
-    $(".wow-profile-cover").css(
+    page.find(".wow-profile-cover").css(
         "background",
         "linear-gradient(135deg,#344D75," +
         user.color + ")"
@@ -370,7 +443,7 @@
 
     if (user.cover) {
 
-        $(".wow-profile-cover").empty().css({
+        page.find(".wow-profile-cover").empty().css({
             backgroundImage:"url('" + user.cover + "')",
             backgroundSize:"cover",
             backgroundPosition:"center"
@@ -378,11 +451,163 @@
 
     }
 
+    // アイコン拡大表示
+
+    var imageViewer =
+        page.find(".wow-profile-image-viewer");
+
+    var expandedImage =
+        page.find(".wow-profile-expanded-image");
+
+    var profileIcon =
+        page.find(".wow-user-icon");
+
+    var profileScroll =
+        page.find(".wow-profile-scroll");
+
+    var viewerOpen = false;
+
+    var previousOverflow = "";
+
+    function openImageViewer() {
+
+        if (!user.icon || viewerOpen) {
+            return;
+        }
+
+        viewerOpen = true;
+
+        previousOverflow =
+            profileScroll[0].style.overflowY;
+
+        profileScroll.css("overflow-y","hidden");
+
+        expandedImage.attr({
+            src:user.icon,
+            alt:user.name + "のプロフィール画像"
+        });
+
+        imageViewer
+            .attr("aria-hidden","false")
+            .css("display","flex");
+
+        page.find(".wow-profile-image-close").focus();
+
+    }
+
+    function closeImageViewer() {
+
+        if (!viewerOpen) {
+            return;
+        }
+
+        viewerOpen = false;
+
+        imageViewer
+            .hide()
+            .attr("aria-hidden","true");
+
+        expandedImage.removeAttr("src");
+
+        profileScroll[0].style.overflowY =
+            previousOverflow;
+
+        profileIcon.focus();
+
+    }
+
+    if (user.icon) {
+
+        profileIcon
+            .addClass("wow-icon-expandable")
+            .attr({
+                role:"button",
+                tabindex:"0",
+                "aria-label":user.name + "のアイコンを拡大"
+            })
+            .on("click",function(e) {
+
+                e.stopPropagation();
+
+                openImageViewer();
+
+            })
+            .on("keydown",function(e) {
+
+                if (e.key === "Enter" || e.key === " ") {
+
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    openImageViewer();
+
+                }
+
+            });
+
+    }
+
+    // 背景をタップすると閉じる
+
+    imageViewer.on("click",function(e) {
+
+        e.stopPropagation();
+
+        if (e.target === this) {
+
+            closeImageViewer();
+
+        }
+
+    });
+
+    // 画像自体のタップでは閉じない
+
+    expandedImage.on("click",function(e) {
+
+        e.stopPropagation();
+
+    });
+
+    // 閉じるボタン
+
+    page.find(".wow-profile-image-close")
+        .on("click",function(e) {
+
+            e.stopPropagation();
+
+            closeImageViewer();
+
+        });
+
+    // MacのEscapeキーにも対応
+
+    imageViewer.on("keydown",function(e) {
+
+        if (e.key === "Escape") {
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            closeImageViewer();
+
+        }
+
+        if (e.key === "Tab") {
+
+            e.preventDefault();
+
+            page.find(".wow-profile-image-close").focus();
+
+        }
+
+    });
+
     // フォロー機能
 
     function updateFollowButton() {
 
-        $(".wow-follow-button").text(
+        page.find(".wow-follow-button").text(
             user.followed ? "フォロー中" : "フォロー"
         ).css({
             background:user.followed
@@ -394,7 +619,7 @@
                 : "#141C29"
         });
 
-        $(".wow-follower-count").text(
+        page.find(".wow-follower-count").text(
             user.followers + (user.followed ? 1 : 0)
         );
 
@@ -402,7 +627,7 @@
 
     updateFollowButton();
 
-    $(".wow-follow-button").on("click",function(e) {
+    page.find(".wow-follow-button").on("click",function(e) {
 
         e.stopPropagation();
 
@@ -416,11 +641,11 @@
 
     if (!user.romance) {
 
-        $(".wow-dm-button").hide();
+        page.find(".wow-dm-button").hide();
 
     } else {
 
-        $(".wow-dm-button").on("click",function(e) {
+        page.find(".wow-dm-button").on("click",function(e) {
 
             e.stopPropagation();
 
@@ -444,7 +669,7 @@
 
     if (userPosts.length === 0) {
 
-        $(".wow-user-posts").append(
+        page.find(".wow-user-posts").append(
 
             $("<div>").css({
                 textAlign:"center",
@@ -523,7 +748,7 @@
 
         });
 
-        $(".wow-user-posts").append(item);
+        page.find(".wow-user-posts").append(item);
 
     });
 
@@ -531,13 +756,13 @@
 
     function showProfileTab(tab) {
 
-        $(".wow-profile-tab").css({
+        page.find(".wow-profile-tab").css({
             background:"transparent",
             color:"#8D9BAE",
             fontWeight:"normal"
         });
 
-        $(".wow-profile-tab").filter(function() {
+        page.find(".wow-profile-tab").filter(function() {
 
             return $(this).attr("data-tab") === tab;
 
@@ -547,29 +772,29 @@
             fontWeight:"bold"
         });
 
-        $(".wow-user-posts").hide();
+        page.find(".wow-user-posts").hide();
 
-        $(".wow-user-album").hide();
+        page.find(".wow-user-album").hide();
 
-        $(".wow-user-about").hide();
+        page.find(".wow-user-about").hide();
 
         if (tab === "posts") {
 
-            $(".wow-user-posts").show();
+            page.find(".wow-user-posts").show();
 
         } else if (tab === "album") {
 
-            $(".wow-user-album").show();
+            page.find(".wow-user-album").show();
 
         } else {
 
-            $(".wow-user-about").show();
+            page.find(".wow-user-about").show();
 
         }
 
     }
 
-    $(".wow-profile-tab").on("click",function(e) {
+    page.find(".wow-profile-tab").on("click",function(e) {
 
         e.stopPropagation();
 
@@ -581,9 +806,17 @@
 
     // 元の画面へ戻る
 
-    $(".wow-user-back").on("click",function(e) {
+    page.find(".wow-user-back").on("click",function(e) {
 
         e.stopPropagation();
+
+        if (viewerOpen) {
+
+            closeImageViewer();
+
+            return;
+
+        }
 
         TYRANO.kag.ftag.startTag("jump",{
             storage:returnPage + ".ks"
