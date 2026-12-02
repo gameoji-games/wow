@@ -11,6 +11,7 @@
 [call storage="dialogues.ks"]
 [call storage="story.ks"]
 [call storage="ending_data.ks"]
+[call storage="dm_system.ks"]
 
 [html left="0" top="0"]
 
@@ -370,8 +371,15 @@
         }
 
         return String(text).replace(
-            /\{player\}/g,
-            function() {
+            /\{player\}|\{pronoun\}|\{meetingDate\}/g,
+            function(token) {
+                if (token === "{meetingDate}") return gameTime.meetingLabel(conversation.meetingDay || gameTime.nextSaturday(gameTime.now().day));
+                if (token === "{pronoun}") {
+                    var value = state.player_pronoun;
+                    return typeof value === "string" && value.trim() && value.trim().length <= 10
+                        ? value.trim()
+                        : "私";
+                }
 
                 return getPlayerName();
 
@@ -416,6 +424,85 @@
     }
 
     var conversation = state.conversations[user.id];
+    var dm = TYRANO.kag.wowDM;
+    var scheduleNodes = ["meeting_schedule","meeting_place","meeting_wait_confirmation","meeting_confirmation","meeting_wait_day","meeting_day"];
+    // 未確定の相談段階では予定を作らない。旧セーブのみ引き継ぐ。
+    if (!conversation.meetingDay && (scheduleNodes.indexOf(conversation.node) > 0 || conversation.event === "meeting_accepted")) {
+        conversation.meetingDay = gameTime.nextSaturday(gameTime.now().day);
+    }
+    function overdueMeeting() {
+        if (!conversation.meetingDay) return false;
+        var now = gameTime.now();
+        var conflicts = gameTime.meetingConflicts(user.id,conversation.meetingDay);
+        var occupied = conflicts.some(function(c) {
+            var p = (state.realworld_progress || {})[c.id + "_first_meeting"];
+            return p && p.startedTime && p.startedTime.day === conversation.meetingDay && (p.started || p.completed);
+        });
+        return conversation.meetingNeedsReschedule || occupied || now.day > conversation.meetingDay ||
+            (now.day === conversation.meetingDay && (now.hour * 60 + now.minute > 13 * 60 || ["meeting_place","meeting_wait_confirmation","meeting_confirmation"].indexOf(conversation.node) >= 0));
+    }
+    function targetTime(node) {
+        if (!node || !node.time) return null;
+        var t = node.time, now = gameTime.now();
+        var day = t.day;
+        if (day === 2 && t.meetingOffset === undefined) day = now.day + 1;
+        if (t.relativeNext) day = now.day + 1;
+        if (t.meetingOffset !== undefined) day = (conversation.meetingDay || gameTime.nextSaturday(now.day)) + t.meetingOffset;
+        if (day < now.day || (day === now.day && t.hour * 60 + t.minute < now.hour * 60 + now.minute)) return now;
+        return {day:day,hour:t.hour,minute:t.minute};
+    }
+    var scheduleModal = null;
+    function askSchedule(message, options) {
+        if(scheduleModal) return;
+        var overlay=$("<div>").css({position:"absolute",inset:0,zIndex:9999,background:"rgba(0,0,0,.75)",display:"flex",alignItems:"center",justifyContent:"center"});
+        var panel=$("<div>").css({width:"84%",background:"#233044",borderRadius:"24px",padding:"28px",color:"#fff",fontSize:"27px"});
+        panel.append($("<div>").css({fontWeight:"bold",marginBottom:"20px"}).text("予定の確認"));
+        panel.append($("<div>").css({marginBottom:"24px",whiteSpace:"pre-wrap"}).text(message));
+        options.forEach(function(o){
+            var button=$("<button type='button'>").css({display:"block",width:"100%",padding:"18px",marginTop:"14px",background:"#35679C",color:"white",border:0,borderRadius:"12px",fontSize:"26px"}).text(o.label).prop("disabled",true);
+            button.on("click",function(e){e.stopPropagation();e.preventDefault();if(!isActive() || scheduleModal!==overlay)return;overlay.remove();scheduleModal=null;o.run();});
+            panel.append(button);
+        });
+        overlay.on("click",function(e){e.stopPropagation();});
+        overlay.append(panel);page.append(overlay);scheduleModal=overlay;
+        setTimeout(function(){if(scheduleModal===overlay)panel.find("button").prop("disabled",false);},400);
+    }
+    function reserveMeeting(done) {
+        var day=gameTime.nextSaturday(gameTime.now().day);
+        var conflicts=gameTime.meetingConflicts(user.id,day);
+        function finish(d){conversation.meetingDay=d;done();}
+        if(!conflicts.length){finish(day);return;}
+        askSchedule(gameTime.formatDate({day:day})+"は"+conflicts.map(function(c){return c.name;}).join("、")+"との終日の予定があります。",[
+            {label:"同日に予定を入れる",run:function(){finish(day);}},
+            {label:"別の土曜日にする",run:function(){var d=day+7;while(gameTime.meetingConflicts(user.id,d).length)d+=7;finish(d);}},
+            {label:"戻る",run:function(){}}
+        ]);
+    }
+    function checkOtherMeeting(target) {
+        if (!target) return true;
+        var now = gameTime.now();
+        var other = (state.characters || []).find(function(c) {
+            var v = state.conversations[c.id];
+            var p = (state.realworld_progress || {})[c.id + "_first_meeting"];
+            return c.id !== user.id && v && v.meetingDay >= now.day && (v.meetingDay < target.day || (v.meetingDay === target.day && target.hour >= 13 && v.meetingDay !== conversation.meetingDay) || (v.node === "meeting_wait_confirmation" && v.meetingDay - 1 >= now.day && v.meetingDay - 1 < target.day && v.meetingDay !== conversation.meetingDay)) && !(p && p.completed) && v.event !== "meeting_declined";
+        });
+        if (!other) return true;
+        showNotice(other.name + "との予定が先にあります。先にそのDMを確認してください。");
+        return false;
+    }
+    function refreshOverdueMeeting() {
+        if (!overdueMeeting()) return;
+        if (scheduleNodes.indexOf(conversation.node) < 0 && conversation.event !== "meeting_accepted") return;
+        askSchedule("待ち合わせ予定日の再調整が必要です。",[
+            {label:"別の日を提案する",run:function(){reserveMeeting(function(){
+                conversation.meetingNeedsReschedule=false;
+                conversation.node="meeting_place";conversation.event=null;conversation.finished=false;conversation.introduced=false;conversation.pending=[];
+                addMessage(user.id,"では、"+gameTime.meetingLabel(conversation.meetingDay)+"の13時に変更しましょう。");startNode();
+            });}}, {label:"戻る",run:function(){}}
+        ]);
+    }
+    if (!Array.isArray(conversation.pending)) conversation.pending = [];
+    if (!Array.isArray(conversation.history)) conversation.history = [];
 
     var route = state.story.routes[user.id];
 
@@ -529,7 +616,7 @@
             return true;
         }
 
-        var time = node.time;
+        var time = targetTime(node);
 
         var result = gameTime.moveTo(
             time.day,
@@ -737,6 +824,7 @@
     function leavePage() {
 
         active = false;
+        dm.detach(conversation);
 
         clearTimeout(timer);
         clearTimeout(incomingTimer);
@@ -805,6 +893,9 @@
 
         }
 
+        if (overdueMeeting() && scheduleNodes.indexOf(conversation.node) >= 0) { refreshOverdueMeeting(); return; }
+        var target = targetTime(nextNode);
+        if (!checkOtherMeeting(target)) return;
         busy = true;
         transitioning = true;
 
@@ -820,7 +911,7 @@
 
             transitionText =
                 gameTime.formatDateTime(
-                    nextNode.time
+                    target
                 );
 
         }
@@ -889,8 +980,7 @@
 
         var event = conversation.event;
 
-        return event === "call_accepted" ||
-            event === "call_postponed" ||
+        return event === "call_postponed" ||
             event === "call_declined" ||
             event === "call_missed" ||
             event === "call_interrupted";
@@ -1034,17 +1124,27 @@
 
     // 現実世界への移行
 
+    var meetingPriority=false;
     function openMeeting() {
 
-        if (!isActive() ||
-            busy ||
-            transitioning ||
-            !canMeet()) {
+        if (!isActive() || busy || transitioning) {
 
             return;
 
         }
 
+        if (overdueMeeting()) {
+            refreshOverdueMeeting();
+            return;
+        }
+        if (!canMeet()) return;
+        var conflicts = gameTime.meetingConflicts(user.id,conversation.meetingDay);
+        if (gameTime.now().day !== conversation.meetingDay) { showNotice("待ち合わせ当日ではありません"); return; }
+        if (conflicts.length && !meetingPriority) {
+            askSchedule("同日の別の予定があります。このデートを優先しますか？",[{label:"このデートを優先",run:function(){meetingPriority=true;openMeeting();meetingPriority=false;}},{label:"戻る",run:function(){}}]);return;
+        }
+        // 同日の他の予定は保留し、次に開いたとき再調整する
+        conflicts.forEach(function(c){state.conversations[c.id].meetingNeedsReschedule = true;});
         state.selected_user = user.id;
         state.realworld_id = "first_meeting";
 
@@ -1060,7 +1160,7 @@
 
         var button = $("<button>")
             .addClass("wow-talk-meeting")
-            .text("待ち合わせ場所へ向かう");
+            .text(overdueMeeting() ? "予定を組み直す" : "待ち合わせ場所へ向かう");
 
         button.on("click",function(e) {
 
@@ -1273,7 +1373,7 @@
         } else if (canMeet()) {
 
             setStatus(
-                "待ち合わせの時間です"
+                overdueMeeting() ? "予定の再調整が必要です" : "待ち合わせの時間です"
             );
 
             showMeetingButton();
@@ -1286,6 +1386,23 @@
 
             showEndingButton();
 
+        } else if (user.id === "moka" && conversation.event === "moka_intro_complete") {
+
+            setStatus("次の交流へ進めます");
+            var nextButton = $("<button>").addClass("wow-talk-demo-end").text("翌日の交流へ進む");
+            nextButton.on("click",function(e) {
+                e.stopPropagation();
+                advanceStory({next:"day2"});
+            });
+            page.find(".wow-talk-choices").append(nextButton);
+
+        } else if (user.id === "moka" && conversation.event === "moka_call_followup_complete") {
+            setStatus("次の交流へ進めます");
+            var dateButton = $("<button>").addClass("wow-talk-demo-end").text("翌日の交流へ進む");
+            dateButton.on("click",function(e){e.stopPropagation();advanceStory({next:"date_invite"});});
+            page.find(".wow-talk-choices").append(dateButton);
+        } else if (conversation.event === "call_accepted" && !user.call_completed) {
+            setStatus("着信を待っています");
         } else if (canCall()) {
 
             setStatus(
@@ -1308,6 +1425,7 @@
 
     // 選択肢
 
+    var reservationConfirmed=false;
     function showChoices() {
 
         if (!isActive()) return;
@@ -1326,6 +1444,10 @@
 
         }
 
+        if (scheduleNodes.indexOf(conversation.node) > 0 && overdueMeeting()) {
+            setStatus("予定の再調整が必要です"); page.find(".wow-talk-choices").empty(); showMeetingButton();
+            return;
+        }
         var node = dialogue[conversation.node];
 
         if (!node) {
@@ -1388,6 +1510,10 @@
 
                 }
 
+                if (scheduleNodes.indexOf(conversation.node) > 0 && overdueMeeting()) { refreshOverdueMeeting(); return; }
+                if (choice.next === "meeting_place" && conversation.node === "meeting_schedule" && !reservationConfirmed) {
+                    reserveMeeting(function(){reservationConfirmed=true;button.trigger("click");reservationConfirmed=false;});return;
+                }
                 busy = true;
 
                 page.find(".wow-talk-choices").empty();
@@ -1402,7 +1528,7 @@
                     (user.progress || 0) + 1;
 
                 conversation.pending =
-                    (choice.replies || []).slice();
+                    (choice.replies || []).map(function(t){return String(t).replace(/\{meetingDate\}/g,function(){return gameTime.meetingLabel(conversation.meetingDay || gameTime.nextSaturday(gameTime.now().day));});});
 
                 conversation.node = choice.next;
 
@@ -1471,17 +1597,7 @@
 
         scrollBottom();
 
-        timer = setTimeout(function() {
-
-            if (!isActive()) return;
-
-            var text = conversation.pending.shift();
-
-            addMessage(user.id,text);
-
-            deliverPending();
-
-        },850);
+        dm.kick();
 
     }
 
@@ -1489,6 +1605,10 @@
 
     function startNode() {
 
+        if (scheduleNodes.indexOf(conversation.node) > 0 && overdueMeeting()) {
+            setStatus("予定の再調整が必要です"); page.find(".wow-talk-choices").empty(); showMeetingButton();
+            return;
+        }
         var node = dialogue[conversation.node];
 
         if (!node) {
@@ -1505,12 +1625,12 @@
 
         if (!conversation.introduced) {
 
-            applyNodeTime(node);
+            if (!checkOtherMeeting(targetTime(node)) || !applyNodeTime(node)) { setStatus("先に予定を確認してください"); return; }
 
             conversation.introduced = true;
 
             conversation.pending =
-                (node.messages || []).slice();
+                (node.messages || []).map(function(t){return String(t).replace(/\{meetingDate\}/g,function(){return gameTime.meetingLabel(conversation.meetingDay || gameTime.nextSaturday(gameTime.now().day));});});
 
         }
 
@@ -1602,7 +1722,17 @@
 
     });
 
-    // 初期表示
+    // 初期表示・共通受信処理へ画面を接続
+
+    dm.attach(user.id,conversation,isActive,function(message) {
+        renderMessage(message);
+    },function() {
+        deliverPending();
+    },function() {
+        if (!isActive() || transitioning) return false;
+        leavePage();
+        return true;
+    });
 
     if (conversation.pending.length > 0) {
 

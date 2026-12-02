@@ -7,6 +7,7 @@
 [eval exp="f.current_page = 'mypage'"]
 
 [call storage="characters.ks"]
+[call storage="time.ks"]
 
 [html left="0" top="0"]
 
@@ -132,7 +133,10 @@
 
 .wow-my-edit-panel {
     position:absolute;
-    top:calc(220px + var(--wow-extra-height,0px) / 2);
+    top:calc(140px + var(--wow-extra-height,0px) / 2);
+    max-height:calc(100% - 160px);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
     left:30px;
     width:660px;
     padding:35px;
@@ -431,6 +435,16 @@
 
             </button>
 
+            <button class="wow-my-game-menu wow-my-sound-toggle" type="button" aria-pressed="true">
+                <div class="wow-my-game-icon">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+                    </svg>
+                </div>
+                <span>通知音</span>
+                <span class="wow-my-game-arrow wow-my-sound-value" style="font-size:24px;">ON</span>
+            </button>
+
             <button class="wow-my-game-menu wow-my-open-title">
 
                 <div class="wow-my-game-icon">
@@ -478,7 +492,11 @@
                 ニックネーム
             </div>
 
-            <input class="wow-my-edit-input" type="text" maxlength="20" autocomplete="off">
+            <input class="wow-my-edit-input wow-my-edit-name" type="text" maxlength="20" autocomplete="off">
+
+            <div style="font-size:25px;margin-top:25px;margin-bottom:12px;">一人称</div>
+            <input class="wow-my-edit-input wow-my-edit-pronoun" type="text" maxlength="10" placeholder="私、僕、俺など" autocomplete="off">
+            <div style="font-size:20px;color:#8D9BAE;margin-top:8px;">10文字以内・未入力の場合は「私」</div>
 
             <div style="font-size:25px;margin-top:30px;margin-bottom:15px;">
                 自己紹介
@@ -683,7 +701,7 @@
                     marginTop:"15px",
                     fontSize:"21px",
                     color:"#8D9BAE"
-                }).text(post.time || "")
+                }).text(TYRANO.kag.wowTime.postLabel(post))
 
             );
 
@@ -841,9 +859,11 @@
 
         e.stopPropagation();
 
-        page.find(".wow-my-edit-input").val(
+        page.find(".wow-my-edit-name").val(
             state.player_name || ""
         );
+
+        page.find(".wow-my-edit-pronoun").val(state.player_pronoun || "私");
 
         page.find(".wow-my-edit-bio").val(
             state.player_bio
@@ -873,7 +893,7 @@
 
         e.stopPropagation();
 
-        var nickname = page.find(".wow-my-edit-input").val().trim();
+        var nickname = page.find(".wow-my-edit-name").val().trim();
 
         var bio = page.find(".wow-my-edit-bio").val().trim();
 
@@ -887,6 +907,12 @@
 
         }
 
+        var pronoun = page.find(".wow-my-edit-pronoun").val().trim() || "私";
+        if (pronoun.length > 10) {
+            page.find(".wow-my-edit-error").text("一人称は10文字以内で入力してください");
+            return;
+        }
+        state.player_pronoun = pronoun;
         state.player_name = nickname;
 
         state.player_bio = bio;
@@ -982,6 +1008,20 @@
         jump("title.ks");
 
     });
+
+    function renderSoundSetting() {
+        var enabled = state.notification_sound_enabled !== false;
+        page.find(".wow-my-sound-toggle").attr("aria-pressed",String(enabled));
+        page.find(".wow-my-sound-value").text(enabled ? "ON" : "OFF");
+    }
+    page.find(".wow-my-sound-toggle").on("click",function(e) {
+        e.stopPropagation();
+        if (!active) return;
+        state.notification_sound_enabled = state.notification_sound_enabled === false;
+        renderSoundSetting();
+        if (state.notification_sound_enabled && kag.wowDM) kag.wowDM.unlockSound();
+    });
+    renderSoundSetting();
 
     // 初期表示
 

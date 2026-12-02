@@ -501,13 +501,13 @@ TYRANO.kag.stat.f.realworld_dialogues.norte = {
                 choices:[
 
                     {
-                        text:"私も好き！ 甘いものっていいよね",
+                        text:"{pronoun}も好き！ 甘いものっていいよね",
                         affection:4,
                         next:"music_agree"
                     },
 
                     {
-                        text:"私はしょっぱいもののほうが好きかな",
+                        text:"{pronoun}はしょっぱいもののほうが好きかな",
                         affection:2,
                         next:"music_lyrics"
                     },

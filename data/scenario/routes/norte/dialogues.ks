@@ -107,7 +107,7 @@ TYRANO.kag.stat.f.dialogues.norte = {
                 next:"hobby"
             },
             {
-                text:"私の名前覚えてくださいね！",
+                text:"{pronoun}の名前覚えてくださいね！",
                 replies:[
                     "えぇ……",
                     "まあ覚えられたら"
@@ -167,8 +167,8 @@ TYRANO.kag.stat.f.dialogues.norte = {
                 text:"同じ曲を何回も聴くタイプですか？",
                 replies:[
                     "そうですね",
-                    "次の曲に変わると違和感あるんですよ",
-                    "もう曲の終わりと始まりが繋がってるので"
+                    "気に入った曲は飽きるまで聴いてます",
+                    "ひどいときは一週間くらい同じ曲しか聴かないですね"
                 ],
                 affection:3,
                 next:"joke"
@@ -210,7 +210,7 @@ TYRANO.kag.stat.f.dialogues.norte = {
                 next:"boundary"
             },
             {
-                text:"実は私と話せて嬉しいんでしょ？",
+                text:"実は{pronoun}と話せて嬉しいんでしょ？",
                 replies:[
                     "え、気持ち悪い",
                     "何言ってるんですか"
@@ -453,7 +453,7 @@ TYRANO.kag.stat.f.dialogues.norte = {
                 next:"meeting_cafe"
             },
             {
-                text:"なんで？ 私に会いたくないの？",
+                text:"なんで？ {pronoun}に会いたくないの？",
                 replies:[
                     "え、気持ち悪い",
                     "そういうのが嫌なんですよ",
@@ -520,27 +520,27 @@ TYRANO.kag.stat.f.dialogues.norte = {
 
     meeting_schedule:{
         time:{
-            day:2,
+            relativeNext:true,
             hour:20,
             minute:0
         },
         messages:[],
         choices:[
             {
-                text:"昨日のカフェ、土曜日の13時とかどう？",
+                text:"この前のカフェ、土曜日の13時で都合のいい日ありますか？",
                 replies:[
                     "あ、大丈夫ですよ",
-                    "駅の中央改札前とかでいいですか"
+                    "{meetingDate}の13時、駅の中央改札前とかでいいですか"
                 ],
                 affection:0,
                 next:"meeting_place"
             },
             {
-                text:"土曜日の13時って空いてる？",
+                text:"土曜日の13時で空いてる日ある？",
                 replies:[
                     "空いてますね",
                     "カフェの件ですか",
-                    "駅の中央改札前でいいですかね"
+                    "{meetingDate}の13時、駅の中央改札前でいいですかね"
                 ],
                 affection:0,
                 next:"meeting_place"
@@ -564,7 +564,7 @@ TYRANO.kag.stat.f.dialogues.norte = {
                 text:"了解、よろしくね",
                 replies:[
                     "はい",
-                    "土曜日の13時ですね"
+                    "{meetingDate}の13時ですね"
                 ],
                 affection:0,
                 next:"meeting_wait_confirmation"
@@ -578,7 +578,7 @@ TYRANO.kag.stat.f.dialogues.norte = {
         messages:[],
         choices:[
             {
-                text:"翌日へ進む",
+                text:"デート前日へ進む",
                 advanceOnly:true,
                 next:"meeting_confirmation"
             }
@@ -589,7 +589,7 @@ TYRANO.kag.stat.f.dialogues.norte = {
 
     meeting_confirmation:{
         time:{
-            day:3,
+            meetingOffset:-1,
             hour:21,
             minute:0
         },
@@ -644,7 +644,7 @@ TYRANO.kag.stat.f.dialogues.norte = {
 
     meeting_day:{
         time:{
-            day:4,
+            meetingOffset:0,
             hour:12,
             minute:45
         },

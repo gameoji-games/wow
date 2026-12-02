@@ -2,6 +2,8 @@
 
 [call storage="characters.ks"]
 [call storage="events.ks"]
+[call storage="time.ks"]
+[call storage="notification_system.ks"]
 
 [iscript]
 
@@ -214,13 +216,14 @@
 
         // 通知の追加
 
-        if (effects.notification) {
+        if (effects.notification && effects.notification.type !== "dm" && !(Array.isArray(effects.messages) && /メッセージが届きました$/.test(String(effects.notification.body || "")))) {
 
-            state.notifications.push({
+            TYRANO.kag.wowNotification.add({
 
                 id:event.id + "_notification",
                 user:user.id,
                 body:effects.notification.body,
+                type:effects.notification.type || "social",
                 time:effects.notification.time ||
                     "たった今",
                 read:false
@@ -238,6 +241,7 @@
                 id:event.id + "_post",
                 user:user.id,
                 body:effects.post.body,
+                postStamp:TYRANO.kag.wowTime.postNow(),
                 time:effects.post.time ||
                     "たった今"
 

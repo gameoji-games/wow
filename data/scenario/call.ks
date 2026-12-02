@@ -501,8 +501,14 @@
                 : "ゲスト";
 
         return String(text).replace(
-            /\{player\}/g,
-            function() {
+            /\{player\}|\{pronoun\}/g,
+            function(token) {
+                if (token === "{pronoun}") {
+                    var value = state.player_pronoun;
+                    return typeof value === "string" && value.trim() && value.trim().length <= 10
+                        ? value.trim()
+                        : "私";
+                }
                 return name;
             }
         );
@@ -789,49 +795,11 @@
 
     function getInterruptionReaction(count) {
 
-        if (user.id === "norte") {
-
-            if (count === 1) {
-
-                return {
-                    message:"あれ、切れましたけど",
-                    affection:0
-                };
-
-            }
-
-            if (count === 2) {
-
-                return {
-                    message:"また切れましたけど",
-                    affection:0
-                };
-
-            }
-
-            if (count === 3) {
-
-                return {
-                    message:"何してるんですか？",
-                    affection:-2
-                };
-
-            }
-
-            return {
-                message:"何回切るんですか。",
-                affection:-3
-            };
-
+        var reactions = scenario.interruptionReactions;
+        if (Array.isArray(reactions) && reactions.length) {
+            return reactions[Math.min(Math.max(count - 1, 0), reactions.length - 1)];
         }
-
-        // 他キャラクター用の共通処理
-
-        return {
-            message:"通話が切れましたね",
-            affection:0
-        };
-
+        return {message:"通話が切れましたね", affection:0};
     }
 
     // 中断時のDM
@@ -1002,25 +970,9 @@
 
         var text = "聞こえますか？";
 
-        if (user.id === "norte") {
-
-            if (progress.interruptions === 1) {
-
-                text =
-                    "あ、今度は聞こえます？\n何の話してましたっけ。";
-
-            } else if (progress.interruptions === 2) {
-
-                text =
-                    "今度は大丈夫なんですか？";
-
-            } else {
-
-                text =
-                    "今度は切らないでくださいよ。";
-
-            }
-
+        var intros = scenario.resumeIntros;
+        if (Array.isArray(intros) && intros.length) {
+            text = intros[Math.min(Math.max(progress.interruptions - 1, 0), intros.length - 1)];
         }
 
         page.find(".wow-call-text")

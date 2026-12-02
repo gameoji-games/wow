@@ -1,6 +1,8 @@
 
 ; VVOVV! 共通ナビゲーション
 
+[call storage="dm_system.ks"]
+
 [html left="0" top="0"]
 
 <div class="wow-navigation" style="
@@ -185,6 +187,17 @@
 [endhtml]
 
 [iscript]
+
+// 未読通知・受信待ちDMの件数（保存済みデータから算出）
+(function() {
+    var state = TYRANO.kag.stat.f;
+    if (!Array.isArray(state.notifications)) {
+        state.notifications = [{id:"welcome",user:"system",body:"VVOVV!へようこそ！新しいつながりを見つけましょう。",time:"たった今",read:false}];
+    }
+    TYRANO.kag.wowNotification.refresh();
+})();
+
+TYRANO.kag.wowDM.kick();
 
 // 現在選択中の画面
 

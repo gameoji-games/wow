@@ -17,6 +17,18 @@ TYRANO.kag.stat.f.call_dialogues.norte = {
 
         duration:5076,
 
+        interruptionReactions:[
+            {message:"あれ、切れましたけど", affection:0},
+            {message:"また切れましたけど", affection:0},
+            {message:"何してるんですか？", affection:-2},
+            {message:"何回切るんですか。", affection:-3}
+        ],
+        resumeIntros:[
+            "あ、今度は聞こえます？\n何の話してましたっけ。",
+            "今度は大丈夫なんですか？",
+            "今度は切らないでくださいよ。"
+        ],
+
         start:"greeting",
 
         nodes:{
@@ -252,7 +264,7 @@ TYRANO.kag.stat.f.call_dialogues.norte = {
                         next:"night"
                     },
                     {
-                        text:"私のこと好きになりそう？",
+                        text:"{pronoun}のこと好きになりそう？",
                         affection:-5,
                         next:"boundary"
                     }
@@ -280,7 +292,7 @@ TYRANO.kag.stat.f.call_dialogues.norte = {
                         next:"music"
                     },
                     {
-                        text:"私も一人の時間は大事だと思う",
+                        text:"{pronoun}も一人の時間は大事だと思う",
                         affection:2,
                         next:"music_agree"
                     }
@@ -434,7 +446,7 @@ TYRANO.kag.stat.f.call_dialogues.norte = {
 
                 choices:[
                     {
-                        text:"わかる、私もそうだよ",
+                        text:"わかる、{pronoun}もそうだよ",
                         affection:3,
                         next:"music_more"
                     },

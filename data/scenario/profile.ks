@@ -7,6 +7,8 @@
 [layopt layer="message" visible=false]
 
 [call storage="characters.ks"]
+[call storage="time.ks"]
+[call storage="notification_system.ks"]
 
 [html left="0" top="0"]
 
@@ -71,7 +73,7 @@
 .wow-profile-cover {
     position:relative;
     width:100%;
-    height:200px;
+    height:224px;
     overflow:hidden;
 }
 
@@ -84,6 +86,26 @@
     align-items:center;
     justify-content:center;
     flex-shrink:0;
+}
+
+.wow-profile-cover.wow-cover-expandable {
+    cursor:pointer;
+}
+
+.wow-profile-card .wow-profile-details {
+    position:relative;
+    pointer-events:none;
+}
+
+.wow-profile-card .wow-profile-details > * {
+    pointer-events:auto;
+}
+
+.wow-profile-card .wow-user-icon {
+    position:relative;
+    margin-top:-65px;
+    border:5px solid #202D40;
+    box-sizing:border-box;
 }
 
 .wow-user-icon.wow-icon-expandable {
@@ -229,7 +251,7 @@
 
             </div>
 
-            <div style="padding:25px;">
+            <div class="wow-profile-details" style="padding:25px;">
 
                 <div style="display:flex;align-items:center;gap:25px;">
 
@@ -468,14 +490,17 @@
     var viewerOpen = false;
 
     var previousOverflow = "";
+    var viewerTrigger = profileIcon;
+    var profileCover = page.find(".wow-profile-cover");
 
-    function openImageViewer() {
+    function openImageViewer(src, label, trigger) {
 
-        if (!user.icon || viewerOpen) {
+        if (!src || viewerOpen) {
             return;
         }
 
         viewerOpen = true;
+        viewerTrigger = trigger;
 
         previousOverflow =
             profileScroll[0].style.overflowY;
@@ -483,8 +508,8 @@
         profileScroll.css("overflow-y","hidden");
 
         expandedImage.attr({
-            src:user.icon,
-            alt:user.name + "のプロフィール画像"
+            src:src,
+            alt:user.name + "の" + label
         });
 
         imageViewer
@@ -512,7 +537,7 @@
         profileScroll[0].style.overflowY =
             previousOverflow;
 
-        profileIcon.focus();
+        viewerTrigger.focus();
 
     }
 
@@ -529,7 +554,7 @@
 
                 e.stopPropagation();
 
-                openImageViewer();
+                openImageViewer(user.icon, "アイコン", profileIcon);
 
             })
             .on("keydown",function(e) {
@@ -539,12 +564,27 @@
                     e.preventDefault();
                     e.stopPropagation();
 
-                    openImageViewer();
+                    openImageViewer(user.icon, "アイコン", profileIcon);
 
                 }
 
             });
 
+    }
+
+    if (user.cover) {
+        profileCover.addClass("wow-cover-expandable").attr({
+            role:"button", tabindex:"0", "aria-label":user.name + "のヘッダー画像を拡大"
+        }).on("click",function(e) {
+            e.stopPropagation();
+            openImageViewer(user.cover, "ヘッダー画像", profileCover);
+        }).on("keydown",function(e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.stopPropagation();
+                openImageViewer(user.cover, "ヘッダー画像", profileCover);
+            }
+        });
     }
 
     // 背景をタップすると閉じる
@@ -632,6 +672,12 @@
         e.stopPropagation();
 
         user.followed = !user.followed;
+        if (user.id === "moka" && user.followed && !user.followback) {
+            user.followback = true;
+            user.following = (user.following || 0) + 1;
+            page.find(".wow-following-count").text(user.following);
+            TYRANO.kag.wowNotification.add({id:"moka_followback",user:"moka",body:"モカがあなたをフォローしました",type:"social",time:"たった今"});
+        }
 
         updateFollowButton();
 
@@ -716,7 +762,7 @@
 
         item.find(".wow-post-name").text(user.name);
 
-        item.find(".wow-post-time").text(post.time);
+        item.find(".wow-post-time").text(TYRANO.kag.wowTime.postLabel(post));
 
         item.find(".wow-post-body").text(post.body);
 

@@ -62,7 +62,7 @@
 .wow-register-avatar {
     width:160px;
     height:160px;
-    margin:10px auto 45px;
+    margin:10px auto 25px;
     border-radius:50%;
     background:#344D75;
     display:flex;
@@ -227,7 +227,7 @@
 
     <div style="position:absolute;top:220px;left:40px;width:640px;font-size:25px;color:#8D9BAE;line-height:1.7;">
 
-        あなたのニックネームを設定しましょう。
+        ニックネームと一人称を設定しましょう。
 
     </div>
 
@@ -253,7 +253,7 @@
 
         </div>
 
-        <input class="wow-nickname" type="text" placeholder="名前を入力" maxlength="20" autocomplete="off">
+        <input class="wow-nickname wow-name-input" type="text" placeholder="名前を入力" maxlength="20" autocomplete="off">
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:15px;color:#8D9BAE;font-size:22px;">
 
@@ -262,6 +262,10 @@
             <div class="wow-name-count">0 / 20</div>
 
         </div>
+
+        <div style="font-size:27px;font-weight:bold;margin-top:22px;">一人称</div>
+        <input class="wow-nickname wow-pronoun" type="text" placeholder="私、僕、俺など" maxlength="10" autocomplete="off">
+        <div style="margin-top:12px;color:#8D9BAE;font-size:21px;line-height:1.5;">10文字以内・未入力の場合は「私」<br>後から変更できます。</div>
 
         <div class="wow-register-error" style="min-height:32px;margin-top:18px;color:#FF8888;font-size:23px;"></div>
 
@@ -338,6 +342,7 @@
     var confirming = false;
 
     var pendingNickname = "";
+    var pendingPronoun = "私";
 
     var page = $(".wow-register-page");
 
@@ -354,7 +359,7 @@
 
     // 文字数の表示
 
-    page.find(".wow-nickname").on("input",function() {
+    page.find(".wow-name-input").on("input",function() {
 
         var length = $(this).val().length;
 
@@ -390,7 +395,7 @@
 
     // ニューゲーム開始処理
 
-    function startNewGame(nickname) {
+    function startNewGame(nickname,pronoun) {
 
         if (!active) return;
 
@@ -399,6 +404,7 @@
         confirming = false;
 
         pendingNickname = "";
+        pendingPronoun = "私";
 
         overlay.hide();
 
@@ -409,7 +415,7 @@
         try {
 
             var result = kag.wowSave.newGame(
-                nickname
+                nickname,pronoun
             );
 
             if (!result) {
@@ -461,7 +467,13 @@
         if (!active || confirming) return;
 
         var nickname =
-            page.find(".wow-nickname").val().trim();
+            page.find(".wow-name-input").val().trim();
+
+        var pronoun = page.find(".wow-pronoun").val().trim() || "私";
+        if (pronoun.length > 10) {
+            showError("一人称は10文字以内で入力してください");
+            return;
+        }
 
         // 入力チェック
 
@@ -523,6 +535,7 @@
             confirming = true;
 
             pendingNickname = nickname;
+            pendingPronoun = pronoun;
 
             page.find(".wow-nickname").blur();
 
@@ -534,7 +547,7 @@
 
         // 既存データがなければそのまま開始
 
-        startNewGame(nickname);
+        startNewGame(nickname,pronoun);
 
     });
 
@@ -559,6 +572,7 @@
         confirming = false;
 
         pendingNickname = "";
+        pendingPronoun = "私";
 
         overlay.hide();
 
@@ -575,8 +589,9 @@
         if (!active || !confirming) return;
 
         var nickname = pendingNickname;
+        var pronoun = pendingPronoun;
 
-        startNewGame(nickname);
+        startNewGame(nickname,pronoun);
 
     });
 

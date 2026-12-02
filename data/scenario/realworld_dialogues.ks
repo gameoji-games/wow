@@ -8,4 +8,5 @@ TYRANO.kag.stat.f.realworld_dialogues = {};
 
 [call storage="routes/norte/realworld_dialogues.ks"]
 
+[call storage="routes/moka/realworld_dialogues.ks"]
 [return]

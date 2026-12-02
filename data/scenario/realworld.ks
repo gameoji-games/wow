@@ -41,7 +41,7 @@
 .wow-real-character {
     position:absolute;
     left:0;
-    top:100px;
+    top:270px;
     width:720px;
     height:calc(900px + var(--wow-extra-height,0px));
     background-position:center bottom;
@@ -355,8 +355,14 @@
         }
 
         return String(text).replace(
-            /\{player\}/g,
-            function() {
+            /\{player\}|\{pronoun\}/g,
+            function(token) {
+                if (token === "{pronoun}") {
+                    var value = state.player_pronoun;
+                    return typeof value === "string" && value.trim() && value.trim().length <= 10
+                        ? value.trim()
+                        : "私";
+                }
 
                 return getPlayerName();
 
@@ -408,7 +414,7 @@
         }
 
         var result = gameTime.moveTo(
-            time.day,
+            conversation.meetingDay || time.day,
             time.hour,
             time.minute
         );
@@ -565,86 +571,94 @@
     // 背景・立ち絵・場所・日時
     // 変更された項目だけを更新する
 
-    function renderVisuals() {
+    // Scene-local image cache. Never stored in save data.
+    var imageCache = Object.create(null);
+    var visualVersion = {background:0, character:0};
+    var requested = {background:undefined, character:undefined};
 
-        var location =
-            progress.location || "";
-
-        var background =
-            progress.background || null;
-
-        var character =
-            progress.character || null;
-
-        // 場所の差分更新
-
-        if (rendered.location !== location) {
-
-            ui.location.text(location);
-
-            rendered.location = location;
-
-        }
-
-        renderDateTime();
-
-        // 背景画像の差分更新
-
-        if (rendered.background !== background) {
-
-            if (background) {
-
-                ui.background.css(
-                    "background-image",
-                    "url('./data/bgimage/" +
-                    background + "')"
-                );
-
-            } else {
-
-                ui.background.css(
-                    "background-image",
-                    "linear-gradient(180deg,#536681,#141C29)"
-                );
-
+    function loadVisual(url) {
+        if (imageCache[url]) return imageCache[url];
+        var image = new Image();
+        var entry = {image:image, ready:false, promise:null};
+        imageCache[url] = entry;
+        entry.promise = new Promise(function(resolve) {
+            function finish(ok) {
+                entry.ready = ok;
+                if (!ok) delete imageCache[url];
+                resolve(ok);
             }
-
-            rendered.background = background;
-
-        }
-
-        // 立ち絵の差分更新
-
-        if (rendered.character !== character) {
-
-            if (character) {
-
-                ui.character.css(
-                    "background-image",
-                    "url('./data/fgimage/" +
-                    character + "')"
-                );
-
-                // 非表示状態からの復帰時のみ表示
-
-                if (!rendered.character) {
-
-                    ui.character.show();
-
+            image.onload = function() {
+                if (typeof image.decode === "function") {
+                    image.decode().then(function(){finish(true);},function(){finish(true);});
+                } else {
+                    finish(true);
                 }
+            };
+            image.onerror = function(){finish(false);};
+            image.src = url;
+        });
+        return entry;
+    }
 
+    function updateVisual(kind, filename) {
+        if (requested[kind] === filename) return;
+        requested[kind] = filename;
+        var version = ++visualVersion[kind];
+        var target = ui[kind];
+        if (!filename) {
+            if (kind === "background") {
+                target.css("background-image","linear-gradient(180deg,#536681,#141C29)");
             } else {
-
-                ui.character
-                    .css("background-image","none")
-                    .hide();
-
+                target.css("background-image","none").hide();
             }
-
-            rendered.character = character;
-
+            rendered[kind] = null;
+            return;
         }
+        var url = "./data/" + (kind === "background" ? "bgimage/" : "fgimage/") + filename;
+        var entry = loadVisual(url);
+        function apply(ok) {
+            if (!isActive() || visualVersion[kind] !== version) return;
+            if (!ok) {
+                requested[kind] = undefined;
+                console.warn("VVOVV image load failed:",url);
+                return;
+            }
+            target.css("background-image","url('" + url + "')");
+            if (kind === "character") target.show();
+            rendered[kind] = filename;
+        }
+        if (entry.ready) apply(true);
+        else entry.promise.then(apply);
+    }
 
+    function preloadSceneVisuals() {
+        var urls = [];
+        Object.keys(scenario.nodes).forEach(function(id) {
+            var node = scenario.nodes[id];
+            [["bgimage",node.background],["fgimage",node.character]].forEach(function(pair) {
+                if (!pair[1]) return;
+                var url = "./data/" + pair[0] + "/" + pair[1];
+                if (urls.indexOf(url) === -1) urls.push(url);
+            });
+        });
+        var index = 0;
+        function worker() {
+            if (!isActive() || index >= urls.length) return;
+            loadVisual(urls[index++]).promise.then(worker);
+        }
+        worker();
+        worker();
+    }
+
+    function renderVisuals() {
+        var location = progress.location || "";
+        if (rendered.location !== location) {
+            ui.location.text(location);
+            rendered.location = location;
+        }
+        renderDateTime();
+        updateVisual("background",progress.background || null);
+        updateVisual("character",progress.character || null);
     }
 
     // SNSへ戻る処理
@@ -972,6 +986,8 @@
     // シナリオ開始
 
     showNode(progress.node);
+
+    preloadSceneVisuals();
 
 })();
 

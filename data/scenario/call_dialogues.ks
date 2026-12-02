@@ -8,4 +8,6 @@ TYRANO.kag.stat.f.call_dialogues = {};
 
 [call storage="routes/norte/call_dialogues.ks"]
 
+[call storage="routes/moka/call_dialogues.ks"]
+
 [return]

@@ -7,6 +7,7 @@
 [eval exp="f.current_page = 'notification'"]
 
 [call storage="characters.ks"]
+[call storage="notification_system.ks"]
 
 [html left="0" top="0"]
 
@@ -121,6 +122,8 @@
         あなたへのお知らせ
     </div>
 
+    <div class="wow-notification-read-all" style="position:absolute;top:110px;right:30px;font-size:24px;color:#78A9FF;cursor:pointer;">すべて既読にする</div>
+
     <!-- タブ -->
 
     <div class="wow-notification-tabs">
@@ -173,6 +176,22 @@ if (!state.notifications) {
 
 var currentFilter = "all";
 
+
+function isSocialNotification(n) { return TYRANO.kag.wowNotification.isSocial(n); }
+function updateNotificationBadge() {
+    TYRANO.kag.wowNotification.refresh();
+    var count = state.notifications.filter(function(n) { return isSocialNotification(n) && !n.read; }).length;
+    $(".wow-notification-read-all").css({opacity:count ? 1 : 0.4,cursor:count ? "pointer" : "default"});
+}
+$(".wow-notification-page").last().data("wowRefreshNotifications",function() { updateNotificationBadge(); renderNotifications(); });
+
+$(".wow-notification-read-all").on("click", function(e) {
+    e.stopPropagation();
+    state.notifications.forEach(function(n) { if (isSocialNotification(n)) n.read = true; });
+    updateNotificationBadge();
+    renderNotifications();
+});
+
 // 通知一覧の表示
 
 function renderNotifications() {
@@ -184,8 +203,8 @@ function renderNotifications() {
     var notifications = state.notifications.filter(
         function(notification) {
 
-            return currentFilter === "all"
-                || !notification.read;
+            return isSocialNotification(notification) && (currentFilter === "all"
+                || !notification.read);
 
         }
     );
@@ -323,6 +342,7 @@ function renderNotifications() {
                 e.stopPropagation();
 
                 notification.read = true;
+                updateNotificationBadge();
 
                 if (user) {
 
@@ -390,6 +410,7 @@ $(".wow-notification-tab").on("click", function(e) {
 // 初期表示
 
 showNotificationFilter("all");
+updateNotificationBadge();
 
 [endscript]
 

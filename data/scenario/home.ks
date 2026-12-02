@@ -7,6 +7,8 @@
 [eval exp="f.current_page = 'home'"]
 
 [call storage="characters.ks"]
+[call storage="time.ks"]
+[call storage="dm_system.ks"]
 
 [html left="0" top="0"]
 
@@ -188,7 +190,7 @@
 
         </div>
 
-        <div class="wow-header-button" style="background:#2C3B50;">
+        <div class="wow-header-button wow-compose-open" role="button" aria-label="投稿を作成" style="background:#2C3B50;">
 
             <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#78A9FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 
@@ -453,7 +455,7 @@
         );
 
         item.find(".wow-post-time").text(
-            post.time
+            kag.wowTime.postLabel(post)
         );
 
         item.find(".wow-post-body").text(
@@ -488,7 +490,8 @@
 
     var followingCount = 0;
 
-    state.posts.forEach(function(post) {
+    function postStamp(post) { return kag.wowTime.postStamp(post); }
+    state.posts.slice().sort(function(a,b){return postStamp(b)-postStamp(a);}).forEach(function(post) {
 
         var user = state.characters.find(function(c) {
 
@@ -500,7 +503,7 @@
 
         page.find(".wow-post-list").append(
 
-            createPost(post,user)
+            createPost(post,user).attr("data-post-stamp",postStamp(post))
 
         );
 
@@ -508,7 +511,7 @@
 
             page.find(".wow-following-feed").append(
 
-                createPost(post,user)
+                createPost(post,user).attr("data-post-stamp",postStamp(post))
 
             );
 
@@ -596,6 +599,81 @@
 
     });
 
+    // プレイヤー投稿（保存順は古い順）
+    if (!Array.isArray(state.player_posts)) state.player_posts = [];
+    function renderPlayerPosts() {
+        page.find(".wow-player-post-card").remove();
+        state.player_posts.forEach(function(post) {
+            var card = $("<div>").addClass("wow-post-card wow-player-post-card");
+            var header = $("<div>").addClass("wow-post-header");
+            var avatar = $("<div>").addClass("wow-post-avatar").css({background:"#344D75",display:"flex",alignItems:"center",justifyContent:"center",cursor:"default"});
+            avatar.append('<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#A8C5F5" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21V19C4 12 20 12 20 19V21"/></svg>');
+            var identity = $("<div>").css({flex:"1",minWidth:0});
+            identity.append($("<div>").addClass("wow-post-name").css({cursor:"default",overflowWrap:"anywhere"}).text(state.player_name || "ゲスト"));
+            header.append(avatar,identity,$("<div>").addClass("wow-post-time").text(kag.wowTime.postLabel(post)));
+            card.append(header);
+            card.append($("<div>").addClass("wow-post-body").text(post.body || ""));
+            page.find(".wow-post-list").append(card.attr("data-post-stamp",postStamp(post)));
+        });
+        var list=page.find(".wow-post-list");
+        list.children("[data-post-stamp]").sort(function(a,b){return Number($(b).attr("data-post-stamp"))-Number($(a).attr("data-post-stamp"));}).appendTo(list);
+    }
+    renderPlayerPosts();
+    var groups = [
+        [{text:"今日は、"},{text:"最近は、"},{text:"休日は、"}],
+        [{text:"音楽を聴くこと",tag:"music"},{text:"カラオケに行くこと",tag:"karaoke"},{text:"カフェで過ごすこと",tag:"cafe"},{text:"一人でのんびりすること",tag:"solitude"}],
+        [{text:"が好き。"},{text:"を楽しみたい。"},{text:"で気分転換してる。"}]
+    ];
+    page.find(".wow-compose-open").on("click",function(e) {
+        e.stopPropagation();
+        if (page.find(".wow-compose-overlay").length) return;
+        var selected = [0,0,0];
+        var overlay = $("<div>").addClass("wow-compose-overlay").css({position:"absolute",inset:0,zIndex:150,background:"rgba(0,0,0,.65)",display:"flex",alignItems:"center",justifyContent:"center"});
+        var panel = $("<div>").css({width:"640px",maxHeight:"85%",overflowY:"auto",touchAction:"pan-y",boxSizing:"border-box",padding:"28px",background:"#202D40",borderRadius:"24px",fontSize:"26px"});
+        var preview = $("<div>").css({padding:"20px",background:"#141C29",borderRadius:"15px",margin:"20px 0",overflowWrap:"anywhere"});
+        function body() { return groups.map(function(g,i){return g[selected[i]].text;}).join(""); }
+        function refresh() { preview.text(body()); }
+        panel.append($("<div>").css({fontSize:"32px",fontWeight:"bold",marginBottom:"20px"}).text("投稿を作成"));
+        groups.forEach(function(group,i) {
+            var row = $("<div>").css({display:"flex",flexWrap:"wrap",gap:"10px",marginBottom:"18px"});
+            panel.append($("<div>").css({marginBottom:"10px",color:"#AAB8CB"}).text(["書き出し","話題","気持ち"][i]));
+            group.forEach(function(option,j) {
+                var b = $("<button type='button'>").css({fontSize:"25px",padding:"12px",border:0,borderRadius:"12px",color:"#EEEEEE",background:j===0?"#35679C":"#34445A"}).text(option.text);
+                b.on("click",function(ev){ev.stopPropagation();selected[i]=j;row.children().css("background","#34445A");b.css("background","#35679C");refresh();});
+                row.append(b);
+            });
+            panel.append(row);
+        });
+        panel.append(preview);
+        var actions = $("<div>").css({display:"flex",justifyContent:"space-between",gap:"20px"});
+        function action(label,color,fn) { return $("<button type='button'>").css({flex:1,padding:"16px",fontSize:"27px",border:0,borderRadius:"14px",background:color,color:"#EEEEEE"}).text(label).on("click",function(ev){ev.stopPropagation();fn();}); }
+        actions.append(action("キャンセル","#34445A",function(){overlay.remove();}));
+        var submitted = false;
+        actions.append(action("投稿","#35679C",function(){
+            if(submitted) return;
+            submitted = true;
+            var time = kag.wowTime ? kag.wowTime.formatDateTime(kag.wowTime.now()) : "たった今";
+            state.player_posts.push({id:"player_"+Date.now()+"_"+state.player_posts.length,user:"player",body:body(),time:time,postStamp:kag.wowTime.postNow(),tags:[groups[1][selected[1]].tag]});
+            overlay.remove();
+            renderPlayerPosts();
+            showFeed("open");
+            var tag = groups[1][selected[1]].tag;
+            var openings = {
+                music:["投稿見たんだけど！","音楽好きなの？","あたしもよく聴くんだよね笑"],
+                karaoke:["投稿見たんだけど！","カラオケ好きなの？","あたしもめっちゃ行くんだよね笑"],
+                cafe:["投稿見たんだけど！","カフェ好きなの？","あたしもカフェ巡り好きなんだよね！"]
+            };
+            if (openings[tag] && !state.conversations.moka) {
+                state.conversations.moka = {history:[],node:"incoming",introduced:true,finished:false,pending:[],event:null,unread:0};
+                // 保存可能な状態で投稿と初回DMの予約を一緒に保持する。
+                state.conversations.moka.pending = openings[tag].slice();
+                kag.wowDM.kick();
+            }
+            runAutosave("post");
+        }));
+        panel.append(actions);overlay.append(panel);page.append(overlay);refresh();
+    });
+
     // 保存されたフィードを表示
 
     showFeed(state.home_feed);
@@ -648,6 +726,10 @@
         runAutosave("like");
 
     });
+
+    if (!Array.isArray(state.notifications)) {
+        state.notifications = [{id:"welcome",user:"system",body:"VVOVV!へようこそ！新しいつながりを見つけましょう。",time:"たった今",read:false}];
+    }
 
     // ホーム画面の初期化完了後にオートセーブ
 

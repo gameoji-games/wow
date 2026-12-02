@@ -1,15 +1,8 @@
-
-; VVOVV! 共通人物データ
-; ノルテ・プロフィール・SNS投稿・アイコン設定
-; 内部IDと表示用ユーザーIDの分離
-
+; VVOVV! 人物定義と保存状態の同期
 [iscript]
-
-var state = TYRANO.kag.stat.f;
-
-if (!state.characters) {
-
-    state.characters = [
+(function() {
+    var state = TYRANO.kag.stat.f;
+    var definitions = [
 
         {
             id:"sora",
@@ -31,6 +24,7 @@ if (!state.characters) {
             username:"norte",
             name:"ノルテ",
             icon:"./data/fgimage/norte_icon.png",
+            cover:"./data/fgimage/norte_header.png",
             color:"#685875",
             bio:"",
             following:12,
@@ -41,6 +35,12 @@ if (!state.characters) {
             progress:0
         },
 
+        {
+            id:"moka", username:"moka", name:"モカ",
+            icon:"./data/fgimage/moka_icon.png", cover:"./data/fgimage/moka_header.png",
+            color:"#A27C65", bio:"カラオケとカフェ巡りがすき！\nかわいいものと変な生き物もすき\n気軽に絡んで〜！",
+            following:38, followers:45, followed:false, romance:true, affection:0, progress:0
+        },
         {
             id:"shiro",
             username:"shiro",
@@ -102,57 +102,12 @@ if (!state.characters) {
         }
 
     ];
-
-}
-
-// 既存データへの攻略対象設定
-
-state.characters.forEach(function(user) {
-
-    if (typeof user.romance !== "boolean") {
-
-        user.romance = user.id === "norte";
-
-    }
-
-});
-
-// 既存セーブへの表示用ユーザーID設定
-
-state.characters.forEach(function(user) {
-
-    if (
-        typeof user.username !== "string" ||
-        user.username.trim() === ""
-    ) {
-
-        user.username = user.id;
-
-    }
-
-});
-
-// 既存セーブへの人物設定反映
-// 内部ID・好感度・フォロー状態・進行度は維持する
-
-state.characters.forEach(function(user) {
-
-    if (user.id === "norte") {
-
-        user.name = "ノルテ";
-        user.username = "norte";
-        user.bio = "";
-        user.icon = "./data/fgimage/norte_icon.png";
-
-    }
-
-});
-
-// 投稿データ
-
-if (!state.posts) {
-
-    state.posts = [
+    var initialPosts = [
+        {id:"moka_post01",user:"moka",body:"カラオケ行きたすぎる〜\n誰か一緒に行こ笑",time:"30秒前"},
+        {id:"moka_post02",user:"moka",body:"新しいネイルかわいすぎてずっと見てる",time:"3分前"},
+        {id:"moka_post03",user:"moka",body:"ヤドクガエルってめっちゃかわいくない？\n友達に全然共感してもらえない笑",time:"10分前"},
+        {id:"moka_post04",user:"moka",body:"おしゃれなカフェ見つけた！\n今度行ってみよ",time:"20分前"},
+        {id:"moka_post05",user:"moka",body:"夜って急に誰かと話したくなるよね",time:"昨日"},
 
         {
             id:"post01",
@@ -225,15 +180,32 @@ if (!state.posts) {
         }
 
     ];
-
-}
-
-if (!state.conversations) {
-
-    state.conversations = {};
-
-}
-
+    var hadPosts = Array.isArray(state.posts);
+    if (!Array.isArray(state.characters)) state.characters = [];
+    if (!hadPosts) state.posts = [];
+    var added = Object.create(null);
+    definitions.forEach(function(def) {
+        var user = state.characters.find(function(c) { return c.id === def.id; });
+        if (!user) {
+            user = Object.assign({}, def);
+            state.characters.push(user);
+            added[def.id] = true;
+        } else {
+            Object.keys(def).forEach(function(key) {
+                if (["followed", "affection", "progress", "following", "followers"].indexOf(key) !== -1) {
+                    if (typeof user[key] === "undefined") user[key] = def[key];
+                } else {
+                    user[key] = def[key];
+                }
+            });
+        }
+    });
+    initialPosts.forEach(function(post) {
+        if ((!hadPosts || added[post.user]) && !state.posts.some(function(p) { return p.id === post.id; })) {
+            state.posts.push(Object.assign({}, post));
+        }
+    });
+    if (!state.conversations) state.conversations = {};
+})();
 [endscript]
-
 [return]

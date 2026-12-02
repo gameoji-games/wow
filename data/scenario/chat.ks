@@ -227,6 +227,8 @@
 
         item.find(".wow-chat-preview").text(preview);
 
+        item.attr("data-dm-user",user.id);
+
         var avatar = item.find(".wow-chat-avatar");
 
         avatar.css("background",user.color);

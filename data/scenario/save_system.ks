@@ -254,6 +254,10 @@
 
     }
 
+    function normalizePronoun(value) {
+        return typeof value === "string" && value.trim() && value.trim().length <= 10 ? value.trim() : "私";
+    }
+
     // セーブデータの移行
 
     function migrateState(state) {
@@ -588,6 +592,8 @@
 
         delete state.ending_data;
 
+        state.player_pronoun = normalizePronoun(state.player_pronoun);
+
         return state;
 
     }
@@ -741,7 +747,7 @@
 
     // ニューゲーム
 
-    function newGame(nickname) {
+    function newGame(nickname,pronoun) {
 
         var history = getEndingHistory();
 
@@ -772,6 +778,7 @@
         var state = kag.stat.f;
 
         state.player_name = nickname;
+        state.player_pronoun = normalizePronoun(pronoun);
 
         state.player_bio = "";
 
@@ -1067,6 +1074,8 @@
 
             "like",
 
+            "post",
+
             "call_completed",
 
             "meeting_completed"
@@ -1117,7 +1126,8 @@
         if (
             (
                 reason === "home" ||
-                reason === "like"
+                reason === "like" ||
+                reason === "post"
             ) &&
             state.current_page !== "home"
         ) {
